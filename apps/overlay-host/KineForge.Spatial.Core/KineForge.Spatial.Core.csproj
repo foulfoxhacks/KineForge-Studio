@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Spatial logic with no Windows or VR runtime dependency: poses, anchors, surfaces, hit mapping,
+       input ownership, workspaces. Unit-tested without a headset. -->
+  <PropertyGroup>
+    <RootNamespace>KineForge.Spatial.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+</Project>
