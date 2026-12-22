@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "dev.kineforge.example.hipheight",
+  "name": "Hip Height Logger (example)",
+  "version": "1.0.0",
+  "author": "KineForge",
+  "description": "Example diagnostics plugin: reads the live skeleton once per second and logs hip height and source.",
+  "kind": "diagnostics",
+  "entry": "HipHeightLogger.exe",
+  "permissions": ["pose.read", "log.write"]
+}

@@ -1,0 +1,18 @@
+# Build output
+/out/
+/dist/
+/build/
+bin/
+obj/
+TestResults/
+__pycache__/
+*.pyc
+*.log
+.vs/
+*.user
+# Unity validation projects
+/unity/**/Library/
+/unity/**/Temp/
+/unity/**/Logs/
+# Python build environment (scripts\prerequisites.ps1)
+/fbs-buildenv/

@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:KineForge.Studio.Controls"
+             x:Class="KineForge.Studio.Views.DashboardView">
+  <ScrollViewer>
+    <Grid ColumnDefinitions="*,360" Margin="28,20" ColumnSpacing="16">
+      <StackPanel Spacing="12">
+        <Border Classes="card" BorderBrush="{StaticResource WarnBrush}" IsVisible="{Binding Simulated}">
+          <TextBlock Classes="warn" TextWrapping="Wrap" Text="SIMULATION - the engine is generating demo motion. Nothing here comes from your body, and nothing is sent to SteamVR." />
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h2" Text="TRACKING" />
+            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
+              <StackPanel><TextBlock Classes="label" Text="Mode" /><TextBlock FontSize="16" Text="{Binding Mode}" /></StackPanel>
+              <StackPanel Grid.Column="1"><TextBlock Classes="label" Text="Engine rate" /><TextBlock Classes="kpi" FontSize="18" Text="{Binding Rate}" /></StackPanel>
+              <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Detected pose" /><TextBlock FontSize="16" Text="{Binding Pose}" /></StackPanel>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="Start live tracking" Command="{Binding Main.SetModeCommand}" CommandParameter="live" />
+              <Button Content="Run simulation (demo)" Command="{Binding Main.SetModeCommand}" CommandParameter="simulation" />
+              <Button Content="Stop" Command="{Binding Main.SetModeCommand}" CommandParameter="stopped" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="SYSTEM" />
+            <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="7">
+              <TextBlock Classes="label" Text="Headset (SteamVR)" /><TextBlock Grid.Column="1" Text="{Binding Hmd}" />
+              <TextBlock Grid.Row="1" Classes="label" Text="VRChat OSC" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Vrchat}" />
+              <TextBlock Grid.Row="2" Classes="label" Text="SteamVR trackers" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SteamVr}" />
+              <TextBlock Grid.Row="3" Classes="label" Text="Camera" /><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Camera}" />
+              <TextBlock Grid.Row="4" Classes="label" Text="Discord" /><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Discord}" />
+              <TextBlock Grid.Row="5" Classes="label" Text="Body" /><TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Body}" />
+              <TextBlock Grid.Row="6" Classes="label" Text="Estimation cost" /><TextBlock Grid.Row="6" Grid.Column="1" Classes="mono" Text="{Binding Estimate}" />
+              <TextBlock Grid.Row="7" Classes="label" Text="Resources" /><TextBlock Grid.Row="7" Grid.Column="1" Classes="mono" Text="{Binding Resources}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding Issues.Count}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="ATTENTION" />
+            <ItemsControl ItemsSource="{Binding Issues}">
+              <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="warn" TextWrapping="Wrap" Margin="0,2" Text="{Binding StringFormat='• {0}'}" /></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding Errors.Count}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="RECENT ENGINE MESSAGES" />
+            <ItemsControl ItemsSource="{Binding Errors}">
+              <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <Border Grid.Column="1" Classes="card" Padding="0" Height="520" VerticalAlignment="Top">
+        <c:SkeletonView x:Name="Skeleton" ShowTrails="False" />
+      </Border>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

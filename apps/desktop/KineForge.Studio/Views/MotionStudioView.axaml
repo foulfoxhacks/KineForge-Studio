@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:KineForge.Studio.Controls"
+             x:Class="KineForge.Studio.Views.MotionStudioView">
+  <Grid ColumnDefinitions="*,390" Margin="20,14,20,20" ColumnSpacing="14">
+    <DockPanel>
+      <WrapPanel DockPanel.Dock="Top">
+        <Button Content="● Record" Command="{Binding ToggleRecordCommand}" IsVisible="{Binding !Recording}" Margin="0,0,6,6" />
+        <Button Classes="danger" Content="■ Stop recording" Command="{Binding ToggleRecordCommand}" IsVisible="{Binding Recording}" Margin="0,0,6,6" />
+        <ComboBox ItemsSource="{Binding Recordings}" SelectedItem="{Binding Selected}" MinWidth="200" PlaceholderText="No recordings yet" Margin="0,0,6,6" />
+        <Button Classes="primary" Content="Open" Command="{Binding OpenCommand}" Margin="0,0,6,6" />
+        <Button Content="Close replay" Command="{Binding CloseReplayCommand}" IsVisible="{Binding Loaded}" Margin="0,0,6,6" />
+      </WrapPanel>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+        <c:TimelineView Height="96" Analysis="{Binding Analysis}" Frame="{Binding Frame}" />
+        <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="6" IsEnabled="{Binding Loaded}">
+          <Button Content="◀|" Command="{Binding StepBackCommand}" ToolTip.Tip="Previous frame" />
+          <Button Grid.Column="1" Content="Play / pause" Command="{Binding PlayPauseCommand}" />
+          <Button Grid.Column="2" Content="|▶" Command="{Binding StepForwardCommand}" ToolTip.Tip="Next frame" />
+          <ComboBox Grid.Column="3" Width="84" ItemsSource="{Binding Speeds}" SelectedItem="{Binding Speed}" ToolTip.Tip="Playback speed" />
+          <Slider Grid.Column="4" Minimum="1" Maximum="{Binding FrameCount}" Value="{Binding Frame}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="5" Classes="mono" VerticalAlignment="Center" Text="{Binding Position}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <TextBox Text="{Binding Note}" Watermark="Note: marks the running recording, or the frame shown above" />
+          <Button Grid.Column="1" Content="Add note" Command="{Binding AddNoteCommand}" />
+        </Grid>
+      </StackPanel>
+      <Border Classes="card" Padding="0"><c:SkeletonView x:Name="Skeleton" /></Border>
+    </DockPanel>
+    <ScrollViewer Grid.Column="1">
+      <StackPanel Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="QUALITY" />
+            <TextBlock TextWrapping="Wrap" FontSize="12" Text="{Binding Summary}" />
+            <Button Content="Save report…" Command="{Binding ExportReportCommand}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="COMPARE" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <ComboBox ItemsSource="{Binding Recordings}" SelectedItem="{Binding CompareWith}" HorizontalAlignment="Stretch" PlaceholderText="Other recording" />
+              <Button Grid.Column="1" Content="Compare" Command="{Binding CompareCommand}" IsEnabled="{Binding !Busy}" />
+            </Grid>
+            <CheckBox Content="Show it as a ghost" IsChecked="{Binding GhostVisible}" />
+            <TextBlock Classes="mono" FontSize="11" Text="{Binding Comparison}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="EXPORT" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Content="BVH" Command="{Binding ExportCommand}" CommandParameter="bvh" />
+              <Button Content="CSV" Command="{Binding ExportCommand}" CommandParameter="csv" />
+              <Button Content="JSON" Command="{Binding ExportCommand}" CommandParameter="json" />
+            </StackPanel>
+            <TextBlock Classes="muted" FontSize="11" Text="BVH opens in Blender (File → Import → Motion Capture). Estimated joints are exported like measured ones; CSV and JSON include the source of every joint." />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="h2" Text="JOINTS" />
+            <Grid ColumnDefinitions="*,44,52,52,52,44"><TextBlock Classes="muted" FontSize="11" Text="" /><TextBlock Grid.Column="1" Classes="muted" FontSize="11" Text="score" /><TextBlock Grid.Column="2" Classes="muted" FontSize="11" Text="mm" /><TextBlock Grid.Column="3" Classes="muted" FontSize="11" Text="deg" /><TextBlock Grid.Column="4" Classes="muted" FontSize="11" Text="drop %" /><TextBlock Grid.Column="5" Classes="muted" FontSize="11" Text="conf" /></Grid>
+            <ItemsControl ItemsSource="{Binding JointScores}">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Grid ColumnDefinitions="*,44,52,52,52,44">
+                  <TextBlock FontSize="12" Text="{Binding Name}" /><TextBlock Grid.Column="1" Classes="mono" Text="{Binding Score}" /><TextBlock Grid.Column="2" Classes="mono" Text="{Binding Jitter}" />
+                  <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Rotation}" /><TextBlock Grid.Column="4" Classes="mono" Text="{Binding Dropout}" /><TextBlock Grid.Column="5" Classes="mono" Text="{Binding Confidence}" />
+                </Grid>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="h2" Text="EVENTS AND NOTES (CLICK TO JUMP)" />
+            <ListBox ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedEvent}" MaxHeight="260" Background="Transparent">
+              <ListBox.ItemTemplate><DataTemplate>
+                <Grid ColumnDefinitions="64,70,*"><TextBlock Classes="mono" Text="{Binding Time}" /><TextBlock Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding Kind}" /><TextBlock Grid.Column="2" FontSize="12" Text="{Binding Text}" /></Grid>
+              </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

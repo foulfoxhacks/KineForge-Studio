@@ -1,0 +1,12 @@
+{
+  "jsonid": "input_profile",
+  "controller_type": "kineforge_tracker",
+  "device_class": "TrackedDeviceClass_GenericTracker",
+  "resource_root": "kineforge",
+  "driver_name": "kineforge",
+  "input_bindingui_mode": "single_device",
+  "should_show_binding_errors": false,
+  "input_source": {
+    "/pose/raw": { "type": "pose", "binding_image_point": [0, 0] }
+  }
+}

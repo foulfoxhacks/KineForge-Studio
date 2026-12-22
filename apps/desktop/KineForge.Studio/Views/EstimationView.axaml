@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.EstimationView">
+  <ScrollViewer>
+    <StackPanel Margin="28,20" MaxWidth="900" HorizontalAlignment="Left">
+      <TextBlock Classes="muted" Margin="0,0,0,12" Text="Changes apply immediately to the active profile and the running engine." />
+      <ItemsControl ItemsSource="{Binding Groups}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="IMU yaw reset (face forward)" Command="{Binding ResetImuYaw}" />
+        <Button Classes="danger" Content="Delete personalization data" Command="{Binding DeletePersonalization}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

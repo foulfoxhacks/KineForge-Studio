@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.2.0</Version>
+    <Company>KineForge</Company>
+    <Product>KineForge</Product>
+    <Copyright>Copyright (c) 2026 KineForge contributors. Apache-2.0.</Copyright>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)out/dotnet</ArtifactsPath>
+    <!-- Never compile leftovers of the pre-rename in-tree build output. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**;TestResults/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

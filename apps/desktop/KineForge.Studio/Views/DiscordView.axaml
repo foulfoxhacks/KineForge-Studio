@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.DiscordView">
+  <ScrollViewer>
+    <Grid ColumnDefinitions="*,360" Margin="28,20" ColumnSpacing="16">
+      <StackPanel Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="h2" Text="RICH PRESENCE" />
+            <CheckBox Content="Show KineForge activity on Discord" IsChecked="{Binding Enabled}" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Nothing to set up: KineForge connects to the Discord app on this computer. Only the tracking state (for example 'Tracking active' or 'Calibrating') is shown unless you add more below." />
+            <CheckBox Content="Use my own Discord application (advanced)" IsChecked="{Binding UseCustomApplication}" />
+            <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto" RowSpacing="4" IsVisible="{Binding UseCustomApplication}">
+              <TextBlock Classes="label" Text="Application ID" />
+              <TextBox Grid.Column="1" Text="{Binding ApplicationId}" Watermark="17-20 digit number from the Discord Developer Portal" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="warn" FontSize="11" TextWrapping="Wrap" Text="{Binding IdError}" />
+            </Grid>
+            <Button Content="Open Discord Developer Portal" HorizontalAlignment="Left" Click="OpenPortal" IsVisible="{Binding UseCustomApplication}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="TEXT" />
+            <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+              <TextBlock Classes="label" Text="Details line" /><TextBox Grid.Column="1" Text="{Binding DetailsTemplate}" />
+              <TextBlock Grid.Row="1" Classes="label" Text="State line" /><TextBox Grid.Row="1" Grid.Column="1" Text="{Binding StateTemplate}" />
+              <TextBlock Grid.Row="2" Classes="label" Text="Variables" /><TextBlock Grid.Row="2" Grid.Column="1" Classes="mono" Text="{Binding Variables}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="IMAGES" />
+            <Grid ColumnDefinitions="160,*,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+              <TextBlock Classes="label" Text="Large image" />
+              <TextBox Grid.Column="1" Text="{Binding LargeImageKey}" Watermark="asset key" />
+              <TextBox Grid.Column="2" Text="{Binding LargeImageText}" Watermark="hover text" />
+              <TextBlock Grid.Row="1" Classes="label" Text="Small image" />
+              <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SmallImageKey}" Watermark="asset key" />
+              <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding SmallImageText}" Watermark="hover text" />
+            </Grid>
+            <TextBlock Classes="warn" FontSize="11" TextWrapping="Wrap" Text="{Binding AssetError}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="PRIVACY &amp; BEHAVIOUR" />
+            <CheckBox Content="Show elapsed time" IsChecked="{Binding ShowElapsed}" />
+            <CheckBox Content="Show which VR app is running (VRChat, ...)" IsChecked="{Binding ShowVrApp}" />
+            <CheckBox Content="Show session details (state line)" IsChecked="{Binding ShowSessionInfo}" />
+            <CheckBox Content="Show presence while not tracking" IsChecked="{Binding ShowWhenIdle}" />
+            <CheckBox Content="Privacy mode (hide pose, profile and app names)" IsChecked="{Binding PrivacyMode}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="CONNECTION" />
+            <TextBlock TextWrapping="Wrap" Text="{Binding Connection}" />
+            <Button Content="Reconnect" Command="{Binding RestartCommand}" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Presence runs in KineForge.Presence.exe and talks to the Discord desktop app over its local IPC pipe. Tracking is unaffected if Discord is closed." />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="PREVIEW" />
+            <Border Classes="inset">
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold" Text="KineForge" />
+                <TextBlock Text="{Binding PreviewDetails}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding PreviewState}" Classes="muted" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="muted" FontSize="11" Text="Rendered from the live engine status. The title shown on Discord is the application's name." TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

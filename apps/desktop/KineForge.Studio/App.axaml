@@ -1,0 +1,67 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:KineForge.Studio"
+             xmlns:vm="using:KineForge.Studio.ViewModels"
+             x:Class="KineForge.Studio.App"
+             RequestedThemeVariant="Dark"
+             Name="KineForge">
+  <Application.DataTemplates>
+    <!-- Profile-bound settings: one row per field. -->
+    <DataTemplate DataType="vm:FieldGroup">
+      <Border Classes="card" Margin="0,0,0,12">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="{Binding Title}" />
+          <TextBlock Classes="muted" Text="{Binding Note}" IsVisible="{Binding HasNote}" Margin="0,-4,0,4" />
+          <ItemsControl ItemsSource="{Binding Fields}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:NumberField">
+      <StackPanel>
+        <Grid ColumnDefinitions="230,*,90">
+          <TextBlock Classes="label" Text="{Binding Label}" />
+          <Slider Grid.Column="1" IsVisible="{Binding UseSlider}" Minimum="{Binding Min}" Maximum="{Binding Max}"
+                  SmallChange="{Binding Step}" LargeChange="{Binding Step}" TickFrequency="{Binding Step}" IsSnapToTickEnabled="True"
+                  Value="{Binding Value}" VerticalAlignment="Center" />
+          <NumericUpDown Grid.Column="1" IsVisible="{Binding UseBox}" Width="140" HorizontalAlignment="Left"
+                         Minimum="{Binding Min}" Maximum="{Binding Max}" Increment="{Binding Step}" FormatString="0"
+                         Value="{Binding BoxValue}" />
+          <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Display}" VerticalAlignment="Center" HorizontalAlignment="Right" IsVisible="{Binding UseSlider}" />
+        </Grid>
+        <TextBlock Classes="muted" FontSize="11" Text="{Binding Help}" IsVisible="{Binding HasHelp}" Margin="230,0,0,0" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:BoolField">
+      <StackPanel>
+        <CheckBox IsChecked="{Binding Value}" Content="{Binding Label}" />
+        <TextBlock Classes="muted" FontSize="11" Text="{Binding Help}" IsVisible="{Binding HasHelp}" Margin="28,0,0,0" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:ChoiceField">
+      <StackPanel>
+        <Grid ColumnDefinitions="230,*">
+          <TextBlock Classes="label" Text="{Binding Label}" />
+          <ComboBox Grid.Column="1" MinWidth="180" ItemsSource="{Binding Options}" SelectedItem="{Binding Value}" />
+        </Grid>
+        <TextBlock Classes="muted" FontSize="11" Text="{Binding Help}" IsVisible="{Binding HasHelp}" Margin="230,0,0,0" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TextField">
+      <StackPanel>
+        <Grid ColumnDefinitions="230,*">
+          <TextBlock Classes="label" Text="{Binding Label}" />
+          <TextBox Grid.Column="1" MaxWidth="320" HorizontalAlignment="Left" MinWidth="220" Text="{Binding Value}" />
+        </Grid>
+        <TextBlock Classes="bad" FontSize="11" Text="{Binding Error}" Margin="230,2,0,0" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Classes="muted" FontSize="11" Text="{Binding Help}" IsVisible="{Binding HasHelp}" Margin="230,0,0,0" />
+      </StackPanel>
+    </DataTemplate>
+    <local:ViewLocator />
+  </Application.DataTemplates>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://KineForge/Styles/Theme.axaml" />
+  </Application.Styles>
+</Application>

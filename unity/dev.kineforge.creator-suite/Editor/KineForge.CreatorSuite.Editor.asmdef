@@ -1,0 +1,13 @@
+{
+    "name": "KineForge.CreatorSuite.Editor",
+    "rootNamespace": "KineForge.CreatorSuite",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

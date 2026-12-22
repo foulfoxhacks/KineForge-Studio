@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:KineForge.Studio.Controls"
+             x:Class="KineForge.Studio.Views.LiveTrackingView">
+  <Grid ColumnDefinitions="*,330" Margin="20,14,20,20" ColumnSpacing="14">
+    <DockPanel>
+      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <Button Classes="primary" Content="Live" Command="{Binding LiveCommand}" Margin="0,0,6,6" />
+        <ComboBox ItemsSource="{Binding Scripts}" SelectedItem="{Binding Script}" Width="120" Margin="0,0,6,6" />
+        <Button Content="Simulate" Command="{Binding SimulateCommand}" Margin="0,0,6,6" />
+        <Button Content="Stop" Command="{Binding StopTrackingCommand}" Margin="0,0,16,6" />
+        <ToggleButton Content="Pause view" IsChecked="{Binding Paused}" Margin="0,0,6,6" />
+        <ToggleButton Content="Trails" IsChecked="{Binding ShowTrails}" Margin="0,0,6,6" />
+        <ToggleButton Content="Grid" IsChecked="{Binding ShowGrid}" Margin="0,0,6,6" />
+        <Button Content="Clear trails" Command="{Binding ClearTrailsCommand}" Margin="0,0,6,6" />
+        <Button Content="Reset view" Command="{Binding ResetViewCommand}" Margin="0,0,16,6" />
+        <TextBlock Classes="muted" VerticalAlignment="Center" Text="Overlays" Margin="0,0,8,6" />
+        <ToggleButton Content="Raw" IsChecked="{Binding ShowRaw}" ToolTip.Tip="Newest unprocessed device position" Margin="0,0,6,6" />
+        <ToggleButton Content="Fused" IsChecked="{Binding ShowFused}" ToolTip.Tip="Devices combined" Margin="0,0,6,6" />
+        <ToggleButton Content="Estimate" IsChecked="{Binding ShowEstimate}" ToolTip.Tip="What the skeleton would be without body trackers" Margin="0,0,6,6" />
+        <ToggleButton Content="Predicted" IsChecked="{Binding ShowPredicted}" ToolTip.Tip="Final pose 50 ms ahead" Margin="0,0,6,6" />
+        <ToggleButton Content="Foot contact" IsChecked="{Binding ShowContacts}" Margin="0,0,6,6" />
+        <ToggleButton Content="Confidence colours" IsChecked="{Binding ShowHeatmap}" Margin="0,0,6,6" />
+      </WrapPanel>
+      <TextBlock DockPanel.Dock="Bottom" Classes="mono muted" Margin="0,8,0,0" Text="{Binding FrameInfo}" />
+      <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="11" Margin="0,6,0,0"
+                 Text="Drag to orbit · right-drag or Shift+drag to pan · wheel to zoom · click a joint to select. Colours: white headset/controller · teal tracker · cyan IMU · green fused · indigo estimated · amber camera · violet simulated · red predicted (held) · orange reconstructed. Larger dots = higher confidence." />
+      <Border Classes="card" Padding="0">
+        <c:SkeletonView x:Name="Skeleton" SelectedJoint="{Binding SelectedJoint, Mode=TwoWay}" ShowTrails="{Binding ShowTrails}" ShowGrid="{Binding ShowGrid}"
+                        ShowRaw="{Binding ShowRaw}" ShowFused="{Binding ShowFused}" ShowEstimate="{Binding ShowEstimate}" ShowPredicted="{Binding ShowPredicted}"
+                        ShowContacts="{Binding ShowContacts}" ShowHeatmap="{Binding ShowHeatmap}" />
+      </Border>
+    </DockPanel>
+    <ScrollViewer Grid.Column="1">
+      <StackPanel Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="SELECTED JOINT" />
+            <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding SelectedInfo}" />
+            <TextBlock Classes="mono" FontSize="11" TextWrapping="Wrap" Text="{Binding SelectedSources}" />
+            <TextBlock Classes="muted" FontSize="11" Text="{Binding FeetInfo}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Classes="h2" Text="JOINTS" />
+            <ItemsControl ItemsSource="{Binding Joints}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="100,80,44,*">
+                    <TextBlock Text="{Binding Name}" FontSize="12" />
+                    <TextBlock Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding Source}" />
+                    <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Confidence}" />
+                    <TextBlock Grid.Column="3" Classes="mono" FontSize="11" Text="{Binding Position}" HorizontalAlignment="Right" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="RECORD &amp; REPLAY" />
+            <TextBlock Classes="muted" FontSize="11" Text="Records tracking inputs (device poses) to .kfrec for deterministic replay. Camera images are never recorded." />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Content="Start recording" Command="{Binding ToggleRecordCommand}" IsVisible="{Binding !Recording}" />
+              <Button Classes="danger" Content="Stop recording" Command="{Binding ToggleRecordCommand}" IsVisible="{Binding Recording}" />
+            </StackPanel>
+            <ComboBox ItemsSource="{Binding Recordings}" SelectedItem="{Binding SelectedRecording}" HorizontalAlignment="Stretch" PlaceholderText="No recordings yet" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Content="Replay" Command="{Binding ReplayCommand}" />
+              <Button Content="Refresh" Command="{Binding RefreshRecordingsCommand}" />
+              <Button Classes="danger" Content="Delete" Command="{Binding DeleteRecordingCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.DiagnosticsView">
+  <ScrollViewer>
+    <StackPanel Margin="28,20" Spacing="12">
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="PERFORMANCE" />
+          <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding Performance}" />
+          <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding Outputs}" />
+          <WrapPanel>
+            <Button Content="Export diagnostics report…" Command="{Binding ExportCommand}" Margin="0,0,8,0" />
+            <Button Content="Store snapshot" Command="{Binding SnapshotCommand}" Margin="0,0,8,0" />
+            <Button Content="Open logs folder" Command="{Binding OpenLogsCommand}" Margin="0,0,8,0" />
+            <Button Content="Restart engine" Command="{Binding RestartEngineCommand}" />
+          </WrapPanel>
+          <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+        </StackPanel>
+      </Border>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="JOINT SOURCES" />
+            <ItemsControl ItemsSource="{Binding Joints}">
+              <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="mono" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card">
+          <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="h2" Text="TRACKING LOSS / RECOVERY" Margin="0" VerticalAlignment="Center" />
+              <Button Content="Refresh" Padding="8,2" Command="{Binding RefreshEventsCommand}" />
+            </StackPanel>
+            <Border Classes="inset" Height="340">
+              <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Events}">
+                  <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="mono" FontSize="11" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Border>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="RECENT WARNINGS AND ERRORS" />
+          <ItemsControl ItemsSource="{Binding Errors}">
+            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="mono" FontSize="11" TextWrapping="Wrap" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

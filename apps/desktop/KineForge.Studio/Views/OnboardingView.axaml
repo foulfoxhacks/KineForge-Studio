@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:KineForge.Studio.Controls"
+             x:Class="KineForge.Studio.Views.OnboardingView">
+  <Border Classes="card" Width="820" Height="600" Padding="28,24" BoxShadow="0 10 40 0 #A0000000">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,18">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="h2" Margin="0" Text="{Binding StepTitle}" />
+          <Button Grid.Column="1" Content="Skip setup" Padding="8,2" FontSize="11" Command="{Binding SkipCommand}" />
+        </Grid>
+        <ProgressBar Value="{Binding Progress}" Height="3" MinHeight="3" />
+      </StackPanel>
+      <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,18,0,0">
+        <Button Content="Back" Command="{Binding BackCommand}" IsVisible="{Binding CanBack}" />
+        <Button Grid.Column="1" Classes="primary" MinWidth="110" HorizontalContentAlignment="Center" Content="{Binding NextLabel}" Command="{Binding NextCommand}" />
+      </Grid>
+
+      <Panel>
+        <!-- 1 Welcome -->
+        <StackPanel Spacing="12" IsVisible="{Binding IsStep0}">
+          <TextBlock Classes="h1" Text="Welcome to KineForge" />
+          <TextBlock TextWrapping="Wrap" Text="KineForge gives your avatar a full body in VRChat. With only a headset and controllers it estimates your hips, legs and feet. Add trackers or a webcam and it uses those where they are available." />
+          <TextBlock TextWrapping="Wrap" Text="This guide checks your system, picks a starting profile, sets your body size and connects outputs. Everything can be changed later." />
+          <Border Classes="inset">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Honest note: estimation fills in joints that nothing measures. It follows natural movement well, but it cannot know where an untracked foot actually is. Real trackers always take priority." />
+          </Border>
+        </StackPanel>
+
+        <!-- 2 System check -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsStep1}">
+          <TextBlock Classes="h1" Text="System check" />
+          <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Classes="label" Text="Tracking engine" /><TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding CheckEngine}" />
+            <TextBlock Grid.Row="1" Classes="label" Text="SteamVR" /><TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="{Binding CheckSteamVr}" />
+            <TextBlock Grid.Row="2" Classes="label" Text="Headset" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CheckHmd}" />
+            <TextBlock Grid.Row="3" Classes="label" Text="SteamVR driver" /><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CheckDriver}" />
+            <TextBlock Grid.Row="4" Classes="label" Text="Cameras" />
+            <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <TextBlock VerticalAlignment="Center" Text="{Binding CameraCheck}" />
+              <Button Content="Check" Padding="8,2" Command="{Binding ScanCameraCommand}" />
+            </StackPanel>
+            <TextBlock Grid.Row="5" Classes="label" Text="Discord" /><TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding CheckDiscord}" />
+          </Grid>
+          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Nothing here is required to continue. Without SteamVR you can still explore the app with the clearly labelled simulation mode." />
+        </StackPanel>
+
+        <!-- 3 Setup -->
+        <StackPanel Spacing="10" IsVisible="{Binding IsStep2}">
+          <TextBlock Classes="h1" Text="What do you have?" />
+          <ListBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="4,6">
+                  <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Description}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+
+        <!-- 4 Body -->
+        <Panel IsVisible="{Binding IsStep3}"><StackPanel Spacing="12" DataContext="{Binding Calibration}">
+          <TextBlock Classes="h1" Text="Your body size" />
+          <TextBlock TextWrapping="Wrap" Text="Limb lengths are derived from your height. Enter it, or measure it with the headset. If you skip this, a 1.70 m reference is used and shown as uncalibrated." />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <NumericUpDown Value="{Binding HeightCm}" Minimum="100" Maximum="240" Increment="1" FormatString="0" Width="140" />
+            <TextBlock Classes="label" Text="cm" />
+            <Button Classes="primary" Content="Set height" Command="{Binding SetHeightCommand}" />
+            <Button Content="Measure with headset" Command="{Binding StandingCommand}" IsEnabled="{Binding HmdPresent}" />
+          </StackPanel>
+          <ProgressBar IsIndeterminate="True" Width="160" HorizontalAlignment="Left" IsVisible="{Binding Busy}" />
+          <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding BodySummary}" />
+        </StackPanel></Panel>
+
+        <!-- 5 Outputs -->
+        <StackPanel Spacing="12" IsVisible="{Binding IsStep4}">
+          <TextBlock Classes="h1" Text="Where should tracking go?" />
+          <CheckBox IsChecked="{Binding VrchatEnabled}">
+            <StackPanel><TextBlock Text="VRChat over OSC (recommended)" /><TextBlock Classes="muted" FontSize="11" Text="Works on PC and, with the headset's IP, on Quest standalone. Enable OSC in VRChat's Action Menu." /></StackPanel>
+          </CheckBox>
+          <CheckBox IsChecked="{Binding SteamVrEnabled}">
+            <StackPanel><TextBlock Text="SteamVR virtual trackers" /><TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Registers the KineForge driver with SteamVR so any SteamVR game sees trackers. Use either this or OSC in VRChat, not both." /></StackPanel>
+          </CheckBox>
+          <CheckBox IsChecked="{Binding DiscordEnabled}">
+            <StackPanel><TextBlock Text="Discord Rich Presence" /><TextBlock Classes="muted" FontSize="11" Text="Optional. Shows only the tracking state, for example 'Tracking active'. Nothing to set up." /></StackPanel>
+          </CheckBox>
+          <TextBlock TextWrapping="Wrap" Text="{Binding OutputMessage}" />
+        </StackPanel>
+
+        <!-- 6 Calibrate -->
+        <Panel IsVisible="{Binding IsStep5}"><StackPanel Spacing="12" DataContext="{Binding Calibration}">
+          <TextBlock Classes="h1" Text="Calibrate" />
+          <TextBlock TextWrapping="Wrap" Text="Put on your headset, start Live tracking, then: (1) stand straight and look ahead; (2) place a controller on the floor for floor calibration. You can do this later on the Calibration page." />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Start live tracking" Command="{Binding Main.SetModeCommand}" CommandParameter="live" />
+            <Button Classes="primary" Content="Standing calibration" Command="{Binding StandingCommand}" IsEnabled="{Binding HmdPresent}" />
+            <Button Content="Floor" Command="{Binding FloorCommand}" IsEnabled="{Binding ControllersPresent}" />
+          </StackPanel>
+          <ProgressBar IsIndeterminate="True" Width="160" HorizontalAlignment="Left" IsVisible="{Binding Busy}" />
+          <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+          <TextBlock Classes="warn" IsVisible="{Binding !HmdPresent}" TextWrapping="Wrap" Text="No headset pose - calibration is unavailable right now." />
+        </StackPanel></Panel>
+
+        <!-- 7 Test -->
+        <DockPanel IsVisible="{Binding IsStep6}">
+          <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+            <TextBlock Classes="h1" Text="Try it" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="Live" Command="{Binding LiveCommand}" />
+              <Button Content="Demo (simulation)" Command="{Binding SimulateCommand}" />
+              <TextBlock Classes="mono muted" VerticalAlignment="Center" Text="{Binding LiveInfo}" />
+            </StackPanel>
+          </StackPanel>
+          <Border Classes="inset" Padding="0">
+            <c:SkeletonView x:Name="Skeleton" ShowTrails="False" />
+          </Border>
+        </DockPanel>
+
+        <!-- 8 Finish -->
+        <StackPanel Spacing="12" IsVisible="{Binding IsStep7}">
+          <TextBlock Classes="h1" Text="You're set" />
+          <TextBlock TextWrapping="Wrap" Text="In VRChat: enable OSC, stand straight, and press 'Calibrate FBT'. KineForge keeps running in the background while the engine is on." />
+          <TextBlock TextWrapping="Wrap" Text="Fine-tune smoothing, stepping and pose detection on the Estimation page. Check Diagnostics if anything looks off." />
+        </StackPanel>
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

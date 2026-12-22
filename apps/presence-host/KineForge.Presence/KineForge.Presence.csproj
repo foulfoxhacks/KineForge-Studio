@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>KineForge.Presence</AssemblyName>
+    <RootNamespace>KineForge.PresenceHost</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\KineForge.Common\KineForge.Common.csproj" />
+    <ProjectReference Include="..\..\..\integrations\discord\KineForge.Presence.Rpc\KineForge.Presence.Rpc.csproj" />
+  </ItemGroup>
+</Project>

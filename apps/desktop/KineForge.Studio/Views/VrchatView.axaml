@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.VrchatView"
+             x:Name="Root">
+  <ScrollViewer>
+    <Grid ColumnDefinitions="*,380" Margin="28,20" ColumnSpacing="16">
+      <StackPanel Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="STATUS" />
+            <TextBlock Text="{Binding State}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap"
+                       Text="In VRChat: open the Action Menu → Options → OSC → Enabled. Then stand straight and use 'Calibrate FBT' in the quick menu. Trackers are sent in VRChat's coordinate system: position (x, y, -z), Euler angles in Unity ZXY order." />
+          </StackPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Groups}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="TRACKER SLOTS (/tracking/trackers/1-8)" />
+            <ItemsControl ItemsSource="{Binding Slots}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="30,40,*" Margin="0,2">
+                    <TextBlock Classes="mono" VerticalAlignment="Center" Text="{Binding Number}" />
+                    <CheckBox Grid.Column="1" IsChecked="{Binding Enabled}" />
+                    <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Choices}" SelectedItem="{Binding Joint}" IsEnabled="{Binding Enabled}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="OSC MONITOR" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ToggleButton Content="Live" IsChecked="{Binding MonitorOn}" />
+              <Button Content="Refresh" Command="{Binding RefreshMonitorCommand}" />
+              <Button Content="Send test message" Command="{Binding SendTestCommand}" />
+            </StackPanel>
+            <Border Classes="inset" Height="300">
+              <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Monitor}">
+                  <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="mono" FontSize="11" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Border>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

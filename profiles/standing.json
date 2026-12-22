@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 3,
+  "name": "Standing",
+  "body": {
+    "height": 1.7,
+    "heightSource": "reference",
+    "armScale": 1,
+    "legScale": 1,
+    "torsoScale": 1,
+    "shoulderScale": 1,
+    "hipScale": 1
+  },
+  "estimation": {
+    "smoothing": 0.35,
+    "predictionMs": 0,
+    "bodyYawDeadzoneDeg": 30,
+    "leanCounterbalance": 0.55,
+    "stepThreshold": 0.22,
+    "stepDuration": 0.28,
+    "stepHeight": 0.07,
+    "floorOffset": 0,
+    "seatHeight": 0.45,
+    "transitionSeconds": 0.45,
+    "estimateElbows": true,
+    "kneeStability": 0.6
+  },
+  "pose": {
+    "mode": "standing",
+    "allowAutoSitting": false,
+    "dwellSeconds": 0.35,
+    "customPoses": []
+  },
+  "fusion": {
+    "trackerWeight": 10,
+    "imuWeight": 4,
+    "cameraWeight": 1,
+    "timeoutSeconds": 0.15,
+    "jointModes": {
+      "Head": "auto",
+      "Neck": "auto",
+      "UpperChest": "auto",
+      "Chest": "auto",
+      "Hips": "auto",
+      "LeftShoulder": "auto",
+      "LeftElbow": "auto",
+      "LeftHand": "auto",
+      "RightShoulder": "auto",
+      "RightElbow": "auto",
+      "RightHand": "auto",
+      "LeftKnee": "auto",
+      "LeftAnkle": "auto",
+      "LeftFoot": "auto",
+      "RightKnee": "auto",
+      "RightAnkle": "auto",
+      "RightFoot": "auto"
+    }
+  },
+  "outputs": {
+    "vrchatOsc": {
+      "enabled": true,
+      "host": "127.0.0.1",
+      "port": 9000,
+      "rateHz": 60,
+      "sendHeadReference": false,
+      "useBundle": false,
+      "minConfidence": 0.2,
+      "slots": [
+        {
+          "enabled": true,
+          "joint": "Hips"
+        },
+        {
+          "enabled": true,
+          "joint": "LeftAnkle"
+        },
+        {
+          "enabled": true,
+          "joint": "RightAnkle"
+        },
+        {
+          "enabled": false,
+          "joint": "Chest"
+        },
+        {
+          "enabled": false,
+          "joint": "LeftKnee"
+        },
+        {
+          "enabled": false,
+          "joint": "RightKnee"
+        },
+        {
+          "enabled": false,
+          "joint": "LeftElbow"
+        },
+        {
+          "enabled": false,
+          "joint": "RightElbow"
+        }
+      ]
+    },
+    "genericOsc": {
+      "enabled": false,
+      "host": "127.0.0.1",
+      "port": 9020,
+      "rateHz": 90
+    },
+    "steamvr": {
+      "enabled": false,
+      "joints": [
+        "Hips",
+        "LeftAnkle",
+        "RightAnkle"
+      ]
+    },
+    "vmc": {
+      "enabled": false,
+      "host": "127.0.0.1",
+      "port": 39539,
+      "rateHz": 60
+    }
+  },
+  "inputs": {
+    "openvr": {
+      "enabled": true,
+      "useTrackers": true,
+      "trackerAssignments": {}
+    },
+    "camera": {
+      "enabled": false,
+      "aligned": false,
+      "scale": 1,
+      "minVisibility": 0.55,
+      "useHips": true,
+      "useKnees": true,
+      "useFeet": true,
+      "useElbows": false,
+      "useChest": true,
+      "alignment": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "network": {
+      "enabled": false,
+      "port": 9010,
+      "vrchatFormatSource": "tracker"
+    }
+  },
+  "engine": {
+    "rateHz": 90
+  },
+  "contact": {
+    "enabled": true,
+    "lockFeet": true,
+    "contactHeight": 0.045,
+    "releaseHeight": 0.08,
+    "contactSpeed": 0.2,
+    "releaseSpeed": 0.6,
+    "dwellSeconds": 0.06,
+    "releaseDistance": 0.09,
+    "releaseSeconds": 0.12,
+    "minConfidence": 0.35
+  },
+  "constraints": {
+    "enabled": true,
+    "kneeMaxFlexionDeg": 155,
+    "elbowMaxFlexionDeg": 155,
+    "spineMaxBendDeg": 40,
+    "hipFlexionDeg": 135,
+    "hipExtensionDeg": 40,
+    "hipAbductionDeg": 60,
+    "shoulderGirdle": 0.045,
+    "detectSelfIntersection": true
+  },
+  "recovery": {
+    "holdSeconds": 0.2,
+    "halfLifeSeconds": 0.12,
+    "reconstructSeconds": 0.45,
+    "reacquireSeconds": 0.3
+  },
+  "sync": {
+    "interpolate": true,
+    "maxBufferMs": 40,
+    "handoverSeconds": 0.25,
+    "maxSpeed": 14,
+    "imuDriftSeconds": 5
+  },
+  "personalization": {
+    "enabled": false,
+    "learning": false
+  }
+}

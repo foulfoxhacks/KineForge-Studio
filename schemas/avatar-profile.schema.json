@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kineforge.dev/schemas/avatar-profile-1.schema.json",
+  "title": "KineForge Avatar Profile",
+  "description": "Proportions and rig facts of one avatar, written by the KineForge Creator Suite and read by KineForge Studio. Holds no user, account or file-path information. Range checks relative to height are enforced by both readers (see docs/avatar-profiles.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "name",
+    "measurements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "kineforge-avatar-profile"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1. Readers refuse files with a higher version."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "preset": {
+      "enum": [
+        "standard",
+        "tall",
+        "short",
+        "long-arm",
+        "long-leg",
+        "nonstandard",
+        "digitigrade",
+        "custom"
+      ],
+      "default": "custom"
+    },
+    "generator": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "unity": {
+          "type": "string"
+        }
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "required": [
+        "height",
+        "eyeHeight",
+        "upperArm",
+        "forearm",
+        "shoulderWidth",
+        "hipWidth",
+        "torso",
+        "thigh",
+        "shin",
+        "ankleHeight",
+        "footLength"
+      ],
+      "properties": {
+        "height": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10,
+          "description": "Equivalent standing height in metres: eyeHeight / 0.936."
+        },
+        "eyeHeight": {
+          "type": "number",
+          "minimum": 0,
+          "description": "floor to eye level, metres"
+        },
+        "upperArm": {
+          "type": "number",
+          "minimum": 0,
+          "description": "shoulder joint to elbow, metres"
+        },
+        "forearm": {
+          "type": "number",
+          "minimum": 0,
+          "description": "elbow to wrist, metres"
+        },
+        "shoulderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "between the two shoulder (upper arm) joints, metres"
+        },
+        "hipWidth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "between the two hip joints, metres"
+        },
+        "torso": {
+          "type": "number",
+          "minimum": 0,
+          "description": "hips to neck, metres"
+        },
+        "thigh": {
+          "type": "number",
+          "minimum": 0,
+          "description": "hip to knee, metres"
+        },
+        "shin": {
+          "type": "number",
+          "minimum": 0,
+          "description": "knee to ankle, metres"
+        },
+        "ankleHeight": {
+          "type": "number",
+          "minimum": 0,
+          "description": "floor to ankle joint, metres"
+        },
+        "footLength": {
+          "type": "number",
+          "minimum": 0,
+          "description": "ankle to tip of the foot, metres"
+        }
+      }
+    },
+    "rig": {
+      "type": "object",
+      "properties": {
+        "humanoid": {
+          "type": "boolean"
+        },
+        "legType": {
+          "enum": [
+            "plantigrade",
+            "digitigrade"
+          ]
+        },
+        "eyeSource": {
+          "type": "string"
+        },
+        "vrchatDescriptor": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tracking": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "joint",
+              "bone",
+              "position"
+            ],
+            "properties": {
+              "joint": {
+                "type": "string"
+              },
+              "bone": {
+                "type": "string"
+              },
+              "position": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        "missingBones": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "description": "Joint limits copied into the tracking profile's constraints section.",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "boolean"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+// Renders the real windows without a display (Avalonia.Headless + Skia). Set KF_UI_SCREENSHOTS to a
+// folder to keep the images, and KF_UI_ENGINE=1 to fill them from a running engine.
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using KineForge.Common;
+using KineForge.Common.Storage;
+using KineForge.Studio;
+using KineForge.Studio.ViewModels;
+using KineForge.Studio.Views;
+using Xunit;
+
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
+
+namespace KineForge.Studio.Tests;
+
+public static class HeadlessApp
+{
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseSkia().WithInterFont()
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+}
+
+public sealed class UiTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "kf_ui_" + Guid.NewGuid().ToString("N"));
+    private static readonly string? Shots = Environment.GetEnvironmentVariable("KF_UI_SCREENSHOTS");
+    private static readonly bool WithEngine = Environment.GetEnvironmentVariable("KF_UI_ENGINE") == "1";
+    private static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(HeadlessApp));
+
+    public UiTests() { Directory.CreateDirectory(_dir); AppPaths.OverrideDataDir(_dir); }
+    public void Dispose()
+    {
+        AppPaths.OverrideDataDir(null);
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { Directory.Delete(_dir, true); } catch (IOException) { }
+    }
+
+    private static async Task Settle(MainViewModel vm)
+    {
+        for (int i = 0; i < (WithEngine ? 12 : 2); i++)
+        {
+            if (WithEngine) await Task.Delay(60);
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+    }
+    private static void Shoot(Window w, string name)
+    {
+        var bmp = w.CaptureRenderedFrame();
+        Assert.NotNull(bmp);
+        if (Shots != null) { Directory.CreateDirectory(Shots); bmp!.Save(Path.Combine(Shots, name + ".png")); }
+    }
+
+    [Fact]
+    public Task EveryPageAndSetupStepRenders() => Session.Dispatch(async () =>
+    {
+        new AppSettings { FirstRunCompleted = true, AutoStartEngine = false }.Save(AppPaths.SettingsFile);
+        var vm = new MainViewModel(Array.Empty<string>());
+        var before = vm.Profile.ToJsonString();
+        var w = new MainWindow { DataContext = vm, Width = 1320, Height = 840 };
+        w.Show();
+        if (WithEngine) await vm.InitializeAsync();
+        Assert.Equal(new[] { "Dashboard", "Live Tracking", "Calibration", "Devices", "Estimation", "Camera Tracking" }, vm.Pages.Take(6).Select(p => p.Title));
+        Assert.Equal(16, vm.Pages.Count);
+        foreach (var page in vm.Pages)
+        {
+            vm.SelectedPage = page;
+            if (page is LiveTrackingViewModel live) { live.ShowEstimate = live.ShowContacts = live.ShowFused = true; live.SelectedJoint = 4; }
+            if (WithEngine && page is MotionStudioViewModel ms)
+            {
+                foreach (var f in Directory.GetFiles(Environment.GetEnvironmentVariable("KF_UI_RECORDINGS")!)) File.Copy(f, Path.Combine(AppPaths.Recordings, Path.GetFileName(f)));
+                ms.RefreshCommand.Execute(null);
+                await ms.OpenCommand.ExecuteAsync(null);
+                ms.CompareWith = ms.Recordings.Last();
+                await ms.CompareCommand.ExecuteAsync(null);
+                await Task.Delay(700);
+                Assert.NotNull(ms.Analysis);
+                Assert.Contains("score", ms.Comparison);
+                ms.Frame = Math.Floor(ms.FrameCount / 2);
+            }
+            await Settle(vm);
+            var texts = w.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? "").ToList();
+            Assert.DoesNotContain(texts, t => t.StartsWith("Missing view"));
+            Assert.Contains(page.Title, texts);
+            Shoot(w, "page-" + page.Title.Replace(" ", "-").ToLowerInvariant());
+        }
+        // Looking at pages must not change the user's settings.
+        Assert.Equal(before, vm.Profile.ToJsonString());
+
+        vm.RestartOnboardingCommand.Execute(null);
+        for (int step = 0; step < 8; step++)
+        {
+            vm.Onboarding!.Step = step;
+            await Settle(vm);
+            Assert.Contains(w.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == vm.Onboarding.StepTitle);
+            Shoot(w, $"setup-{step + 1}");
+        }
+        Assert.Equal("Not checked", vm.Onboarding!.CameraCheck);   // the guide never opens a camera on its own
+        await vm.Onboarding.NextCommand.ExecuteAsync(null);
+        Assert.False(vm.ShowOnboarding);
+        Assert.True(AppSettings.Load(AppPaths.SettingsFile).FirstRunCompleted);
+        w.Close();
+        vm.Shutdown();
+        return true;
+    }, CancellationToken.None);
+
+    [Fact]
+    public Task EditingASettingChangesOnlyThatSetting() => Session.Dispatch(() =>
+    {
+        new AppSettings { FirstRunCompleted = true, AutoStartEngine = false }.Save(AppPaths.SettingsFile);
+        var vm = new MainViewModel(Array.Empty<string>());
+        var est = vm.Pages.OfType<EstimationViewModel>().Single();
+        var field = est.Groups.SelectMany(g => g.Fields).OfType<NumberField>().Single(f => f.Path == "contact.contactHeight");
+        var expected = System.Text.Json.Nodes.JsonNode.Parse(vm.Profile.ToJsonString())!.AsObject();
+        Json.Set(expected, "contact.contactHeight", 0.06);
+        field.Value = 0.06;
+        Assert.Equal(expected.ToJsonString(), vm.Profile.ToJsonString());
+        vm.Shutdown();
+        return true;
+    }, CancellationToken.None);
+}

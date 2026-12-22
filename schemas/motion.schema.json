@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kineforge.dev/schemas/motion-1.schema.json",
+  "title": "KineForge motion export (JSON)",
+  "description": "Written by KineForge.Engine.exe --export <recording> json <file> and Motion Studio. Canonical skeleton: right-handed, Y up, -Z forward, metres, quaternions w x y z.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "rateHz",
+    "joints",
+    "parents",
+    "frames"
+  ],
+  "properties": {
+    "format": {
+      "const": "kineforge-motion"
+    },
+    "version": {
+      "const": 1
+    },
+    "rateHz": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "space": {
+      "type": "string"
+    },
+    "rotation": {
+      "const": "wxyz"
+    },
+    "joints": {
+      "const": [
+        "Head",
+        "Neck",
+        "UpperChest",
+        "Chest",
+        "Hips",
+        "LeftShoulder",
+        "LeftElbow",
+        "LeftHand",
+        "RightShoulder",
+        "RightElbow",
+        "RightHand",
+        "LeftKnee",
+        "LeftAnkle",
+        "LeftFoot",
+        "RightKnee",
+        "RightAnkle",
+        "RightFoot"
+      ]
+    },
+    "parents": {
+      "const": [
+        1,
+        2,
+        3,
+        4,
+        -1,
+        2,
+        5,
+        6,
+        2,
+        8,
+        9,
+        4,
+        11,
+        12,
+        4,
+        14,
+        15
+      ]
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "t",
+          "pose",
+          "valid",
+          "j"
+        ],
+        "properties": {
+          "t": {
+            "type": "number",
+            "description": "seconds from the first frame"
+          },
+          "pose": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "j": {
+            "type": "array",
+            "minItems": 17,
+            "maxItems": 17,
+            "items": {
+              "type": "array",
+              "minItems": 9,
+              "maxItems": 9,
+              "description": "px, py, pz, qw, qx, qy, qz, confidence, source (0 None, 1 Estimated, 2 HMD, 3 Controller, 4 Tracker, 5 IMU, 6 Camera, 7 Fused, 8 Simulated, 9 Predicted, 10 Reconstructed)",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

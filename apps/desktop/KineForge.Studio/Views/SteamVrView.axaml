@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.SteamVrView">
+  <ScrollViewer>
+    <StackPanel Margin="28,20" Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="DRIVER" />
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+            <TextBlock Classes="label" Text="SteamVR runtime" /><TextBlock Grid.Column="1" TextWrapping="Wrap" Classes="mono" Text="{Binding Runtime}" />
+            <TextBlock Grid.Row="1" Classes="label" Text="Registration" /><TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Driver}" />
+            <TextBlock Grid.Row="2" Classes="label" Text="Live" /><TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Text="{Binding DriverLive}" />
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Content="Register driver" Command="{Binding RegisterCommand}" IsVisible="{Binding !Registered}" />
+            <Button Classes="danger" Content="Unregister driver" Command="{Binding UnregisterCommand}" IsVisible="{Binding Registered}" />
+            <Button Content="Refresh" Command="{Binding RefreshDriverCommand}" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Registration uses SteamVR's own vrpathreg tool to add or remove one entry in openvrpaths.vrpath. No other SteamVR files are changed. Restart SteamVR after changing it." />
+          <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding Output}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="VIRTUAL TRACKERS" />
+          <ContentControl Content="{Binding Enabled}" />
+          <TextBlock Classes="muted" FontSize="11" Text="Joints published as SteamVR trackers (serials KineForge-&lt;Joint&gt;). Use these in VRChat PC instead of OSC if you prefer SteamVR trackers - do not enable both for the same joints." />
+          <ItemsControl ItemsSource="{Binding Joints}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate><DataTemplate><CheckBox Width="150" Content="{Binding Joint}" IsChecked="{Binding Enabled}" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

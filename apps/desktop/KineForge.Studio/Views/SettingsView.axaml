@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.SettingsView">
+  <ScrollViewer>
+    <StackPanel Margin="28,20" Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="STARTUP" />
+          <CheckBox Content="Start KineForge when I sign in to Windows" IsChecked="{Binding StartWithWindows}" />
+          <CheckBox Content="Start minimized" IsChecked="{Binding StartMinimized}" />
+          <CheckBox Content="Start the tracking engine automatically" IsChecked="{Binding AutoStartEngine}" />
+          <CheckBox Content="Stop the engine when KineForge closes" IsChecked="{Binding StopEngineOnExit}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="DATA" />
+          <TextBlock Text="{Binding Mode}" />
+          <TextBlock Classes="mono" Text="{Binding DataDir}" TextWrapping="Wrap" />
+          <WrapPanel>
+            <Button Content="Open data folder" Command="{Binding OpenDataCommand}" Margin="0,0,8,0" />
+            <Button Content="Back up…" Command="{Binding BackupCommand}" Margin="0,0,8,0" />
+            <Button Content="Restore…" Command="{Binding RestoreCommand}" />
+          </WrapPanel>
+          <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Backups contain settings, profiles, calibration history and Discord settings. KineForge sends no telemetry." />
+        </StackPanel>
+      </Border>
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="SETUP" />
+          <Button Content="Run the setup guide again" Command="{Binding OnboardingCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.CameraView">
+  <ScrollViewer>
+    <StackPanel Margin="28,20" Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="CAMERA HOST" />
+          <TextBlock Classes="muted" FontSize="11" Text="Runs MediaPipe Pose Landmarker in a separate process. Frames are processed in memory and discarded; no video or images are saved. The preview window is only shown if you enable it." />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="primary" Content="Start camera" Command="{Binding StartCommand}" IsVisible="{Binding !Running}" />
+            <Button Content="Stop camera" Command="{Binding StopCommand}" IsVisible="{Binding Running}" />
+            <Button Content="Find cameras" Command="{Binding ScanCamerasCommand}" />
+            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Scan}" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Cameras}">
+            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Classes="mono" Text="{Binding}" /></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="230,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Classes="label" Text="Camera index" />
+            <NumericUpDown Grid.Column="1" Width="120" HorizontalAlignment="Left" Minimum="0" Maximum="9" FormatString="0" Value="{Binding CameraIndex}" />
+            <TextBlock Grid.Row="1" Classes="label" Text="Resolution" />
+            <ComboBox Grid.Row="1" Grid.Column="1" Width="140" ItemsSource="{Binding Resolutions}" SelectedItem="{Binding Resolution}" />
+            <TextBlock Grid.Row="2" Classes="label" Text="Frame rate" />
+            <ComboBox Grid.Row="2" Grid.Column="1" Width="140" ItemsSource="{Binding Rates}" SelectedItem="{Binding Fps}" />
+          </Grid>
+          <WrapPanel>
+            <CheckBox Content="GPU inference (if supported)" IsChecked="{Binding Gpu}" Margin="0,0,16,0" />
+            <CheckBox Content="Mirror image" IsChecked="{Binding Mirror}" Margin="0,0,16,0" />
+            <CheckBox Content="Show preview window" IsChecked="{Binding Preview}" Margin="0,0,16,0" />
+            <CheckBox Content="Start with the app" IsChecked="{Binding AutoStart}" />
+          </WrapPanel>
+          <Border Classes="inset">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding HostStatus, StringFormat='Host: {0}'}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding EngineView, StringFormat='Engine: {0}'}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="ALIGNMENT" />
+          <TextBlock Classes="muted" FontSize="11" Text="Camera space must be aligned to SteamVR space before camera joints are useful. Face the camera for a quick alignment, or use precise alignment on the Calibration page." />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Align facing camera" Command="{Binding AlignFacingCommand}" />
+            <Button Content="Open calibration" Command="{Binding OpenCalibrationCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <ItemsControl ItemsSource="{Binding Groups}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KineForge.Studio.Views.TrackersView">
+  <ScrollViewer>
+    <StackPanel Margin="28,20" Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="STATUS" />
+          <TextBlock Text="{Binding OpenVrState, StringFormat='SteamVR: {0}'}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding NetworkState, StringFormat='Network: {0}'}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding TrackedJoints}" TextWrapping="Wrap" Classes="muted" />
+          <Button Content="Assign trackers on the Devices page" Command="{Binding OpenDevicesCommand}" Margin="0,4,0,0" />
+        </StackPanel>
+      </Border>
+      <ItemsControl ItemsSource="{Binding Groups}" />
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="SLIMEVR" />
+          <TextBlock TextWrapping="Wrap" Text="Option A (recommended): let SlimeVR Server create SteamVR trackers with its own driver. They appear on the Devices page and are fused automatically." />
+          <TextBlock TextWrapping="Wrap" Text="Option B: in SlimeVR Server → Settings → OSC → VRChat, set the address to 127.0.0.1 and the port to the network input port above, then enable network input. Choose 'imu' if your setup provides rotation only." />
+          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Status: implemented and tested with synthetic OSC packets; not yet verified with physical SlimeVR hardware." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

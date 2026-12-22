@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>KineForge.Plugin.Sdk</RootNamespace>
+    <PackageId>KineForge.Plugin.Sdk</PackageId>
+    <Description>SDK for out-of-process KineForge plugins.</Description>
+  </PropertyGroup>
+</Project>
