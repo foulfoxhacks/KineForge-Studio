@@ -43,8 +43,11 @@ public enum AudioFlow { Render, Capture }
 
 public sealed record AudioEndpointInfo(string Id, string Name, AudioFlow Flow, bool IsDefault, float Volume, bool Muted);
 
-/// <summary>One application's audio session on an endpoint.</summary>
-public sealed record AudioAppSession(string Id, string EndpointId, int ProcessId, string DisplayName, float Volume, bool Muted, bool Active);
+/// <summary>One application's audio session on an endpoint. DisplayName is what the session reports,
+/// else the process name; ProcessName is the executable name without extension, or null when it could
+/// not be read (process exited, or the system sounds session).</summary>
+public sealed record AudioAppSession(string Id, string EndpointId, int ProcessId, string DisplayName, float Volume, bool Muted, bool Active,
+    string? ProcessName = null);
 
 public interface IAudioMixer : ISpatialModule
 {

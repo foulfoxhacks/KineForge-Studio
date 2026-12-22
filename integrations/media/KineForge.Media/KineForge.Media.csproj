@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge Spatial media module (MEDIA-01..04): Windows media sessions through the WinRT
+       GlobalSystemMediaTransportControlsSessionManager and a Core Audio mixer through COM interop
+       declared in this project (no third-party packages). Windows 10 2004 (19041) or later. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>KineForge.Media</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\apps\shared\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Media.Tests" />
+  </ItemGroup>
+</Project>
