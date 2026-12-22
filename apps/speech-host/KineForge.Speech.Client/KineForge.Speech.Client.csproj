@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ISpeechProvider for the Spatial host. Talks to KineForge.Speech.exe over a current-user named pipe;
+       never touches audio itself. -->
+  <PropertyGroup>
+    <RootNamespace>KineForge.Speech.Client</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KineForge.Speech.Core\KineForge.Speech.Core.csproj" />
+    <ProjectReference Include="..\..\shared\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Speech.Tests" />
+  </ItemGroup>
+</Project>

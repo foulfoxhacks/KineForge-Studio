@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared by the speech worker and its client: model catalog and store, pipe protocol, audio
+       conversion and VAD, microphone enumeration. No speech engine and no native code here. -->
+  <PropertyGroup>
+    <RootNamespace>KineForge.Speech</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Speech.Tests" />
+  </ItemGroup>
+</Project>
