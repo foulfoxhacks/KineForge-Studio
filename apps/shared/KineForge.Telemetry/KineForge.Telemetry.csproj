@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge Spatial system telemetry (PERF-01, 03, 05, 06 system side). Windows only:
+       Win32 (kernel32, psapi), PDH, DXGI and D3DKMT through the project's own P/Invoke,
+       no third-party packages. See docs/spatial/telemetry.md. -->
+  <PropertyGroup>
+    <RootNamespace>KineForge.Telemetry</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Telemetry.Tests" />
+  </ItemGroup>
+</Project>
