@@ -30,7 +30,7 @@ function Step([string]$Text) { Write-Host ''; Write-Host "=== $Text" -Foreground
 Step "KineForge $version release from $Root"
 $head = (git -C $Root rev-parse --short HEAD).Trim()
 $branch = (git -C $Root rev-parse --abbrev-ref HEAD).Trim()
-$dirty = @(git -C $Root status --porcelain)
+$dirty = @(git -C $Root status --porcelain --untracked-files=no)
 Write-Host "Commit $head on $branch"
 git -C $Root fetch --quiet origin 2>$null
 if ($LASTEXITCODE -eq 0) {

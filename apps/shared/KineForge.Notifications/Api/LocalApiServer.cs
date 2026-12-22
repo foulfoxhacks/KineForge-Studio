@@ -372,6 +372,10 @@ public sealed class LocalApiServer : ISpatialModule, IApiRegistry
         private long _dropped;
         private volatile ApiClient? _client;
         private volatile bool _pairing;
+        private Task _writer = Task.CompletedTask;
+        // How the writer closes the connection once the queue is drained (set by CloseAsync).
+        private WebSocketCloseStatus _closeStatus = WebSocketCloseStatus.NormalClosure;
+        private string _closeReason = "bye";
 
         public Connection(LocalApiServer s, long id, WebSocket ws, CancellationToken serverCt)
         {
@@ -408,7 +412,7 @@ public sealed class LocalApiServer : ISpatialModule, IApiRegistry
         public async Task RunAsync()
         {
             var ct = _cts.Token;
-            var writer = Task.Run(() => WriteLoopAsync(ct), CancellationToken.None);
+            var writer = _writer = Task.Run(() => WriteLoopAsync(ct), CancellationToken.None);
             _ = Task.Delay(_s._o.AuthTimeout, _s._o.Time, ct).ContinueWith(_ =>
             {
                 if (_client is null && !_pairing && !ct.IsCancellationRequested)
@@ -441,21 +445,20 @@ public sealed class LocalApiServer : ISpatialModule, IApiRegistry
                     }
                 }
                 if (_ws.State == WebSocketState.Open || _ws.State == WebSocketState.CloseReceived)
-                    await _ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "bye", CancellationToken.None).ConfigureAwait(false);
+                    await _ws.CloseOutputAsync(_closeStatus, _closeReason, CancellationToken.None).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is WebSocketException or OperationCanceledException or ObjectDisposedException or IOException) { }
         }
 
         private async Task CloseAsync(WebSocketCloseStatus status, string reason)
         {
-            // Let the writer flush the error response first, then close.
+            // The writer sends what is queued (the error response) and then closes with this status.
+            // Waiting for the queue to be empty is not enough: the last message may still be in
+            // SendAsync, and a close sent alongside it would fail and lose the response.
+            _closeStatus = status;
+            _closeReason = reason;
             _out.Writer.TryComplete();
-            try
-            {
-                using var t = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await _out.Reader.Completion.WaitAsync(t.Token).ConfigureAwait(false);
-                await _ws.CloseOutputAsync(status, reason, t.Token).ConfigureAwait(false);
-            }
+            try { await _writer.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false); }
             catch (Exception) { Abort(); }
         }
 

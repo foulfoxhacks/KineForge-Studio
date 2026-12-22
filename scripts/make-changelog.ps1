@@ -159,7 +159,7 @@ function Get-NotesSection([string]$Heading) {
 }
 
 # --- Write it.
-$dirty = @(Invoke-Git @('status', '--porcelain'))
+$dirty = @(Invoke-Git @('status', '--porcelain', '--untracked-files=no'))
 $filesAll = @($files.Values)
 $count = { param($s) @($filesAll | Where-Object Status -eq $s).Count }
 $plus = ($filesAll | Measure-Object Added -Sum).Sum; $minus = ($filesAll | Measure-Object Removed -Sum).Sum
