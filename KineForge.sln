@@ -49,6 +49,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KineForge.Spatial.Core", "a
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KineForge.Spatial.Tests", "tests\dotnet\KineForge.Spatial.Tests\KineForge.Spatial.Tests.csproj", "{61AB7977-E77B-4ECB-9813-5A4CDABF1439}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KineForge.Spatial", "apps\overlay-host\KineForge.Spatial\KineForge.Spatial.csproj", "{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -191,6 +193,18 @@ Global
 		{61AB7977-E77B-4ECB-9813-5A4CDABF1439}.Release|x64.Build.0 = Release|Any CPU
 		{61AB7977-E77B-4ECB-9813-5A4CDABF1439}.Release|x86.ActiveCfg = Release|Any CPU
 		{61AB7977-E77B-4ECB-9813-5A4CDABF1439}.Release|x86.Build.0 = Release|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Debug|x64.Build.0 = Debug|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Debug|x86.Build.0 = Debug|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Release|x64.ActiveCfg = Release|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Release|x64.Build.0 = Release|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Release|x86.ActiveCfg = Release|Any CPU
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -215,5 +229,6 @@ Global
 		{C53F7C7D-A388-92F4-B55B-F766453468EA} = {1787FE1D-075E-9E68-7218-25F1BD1BBEAB}
 		{337F541A-279B-48B7-AC2C-4302ABE574EC} = {C53F7C7D-A388-92F4-B55B-F766453468EA}
 		{61AB7977-E77B-4ECB-9813-5A4CDABF1439} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{E12649CA-6B9F-4B26-BDB9-CCD8C8280BB3} = {1787FE1D-075E-9E68-7218-25F1BD1BBEAB}
 	EndGlobalSection
 EndGlobal

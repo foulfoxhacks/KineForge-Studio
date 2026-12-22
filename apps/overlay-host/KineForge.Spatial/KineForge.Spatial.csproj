@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge.Spatial.exe: the per-user SteamVR overlay host (docs/spatial/README.md). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>KineForge.Spatial</RootNamespace>
+    <AssemblyName>KineForge.Spatial</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>..\..\..\assets\kineforge.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Valve's binding has its own style; do not let it drown real warnings. -->
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS0414;CS0108</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\..\third_party\openvr\openvr_api.cs" Link="OpenVR\openvr_api.cs" />
+    <None Include="..\..\..\out\native\openvr_api.dll" Condition="Exists('..\..\..\out\native\openvr_api.dll')" CopyToOutputDirectory="PreserveNewest" Link="openvr_api.dll" />
+    <None Include="input\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Vortice.Direct3D11" Version="3.9.0" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KineForge.Spatial.Core\KineForge.Spatial.Core.csproj" />
+    <ProjectReference Include="..\..\shared\KineForge.Common\KineForge.Common.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,219 @@
+// SPDX-License-Identifier: Apache-2.0
+// \\.\pipe\KineForge.Spatial.v1 — Studio's control channel. One JSON object per line.
+// Security: PipeOptions.CurrentUserOnly (Windows checks the client's user), FirstPipeInstance on the first
+// instance so we never share a name another program already created, 64 KB line limit.
+using System.IO.Pipes;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using KineForge.Spatial.Core;
+
+namespace KineForge.Spatial.Host;
+
+internal sealed class ControlPipe(SpatialHost host)
+{
+    public const string Name = "KineForge.Spatial.v1";
+    private const int MaxLine = 64 * 1024;
+    private bool _first = true;
+
+    public async Task RunAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            NamedPipeServerStream server;
+            try
+            {
+                var opts = PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly | (_first ? PipeOptions.FirstPipeInstance : PipeOptions.None);
+                server = new NamedPipeServerStream(Name, PipeDirection.InOut, 4, PipeTransmissionMode.Byte, opts);
+                _first = false;
+            }
+            catch (IOException e) when (_first)
+            {
+                Log.Error($"Control pipe name is already in use by another program; Studio control is disabled. ({e.Message})");
+                return;
+            }
+            catch (IOException) { await Task.Delay(500, ct).ConfigureAwait(false); continue; }   // all instances busy
+            try { await server.WaitForConnectionAsync(ct).ConfigureAwait(false); }
+            catch (OperationCanceledException) { await server.DisposeAsync(); return; }
+            _ = Task.Run(() => ServeAsync(server, ct), ct);
+        }
+    }
+
+    private async Task ServeAsync(NamedPipeServerStream pipe, CancellationToken ct)
+    {
+        await using var _ = pipe;
+        using var reader = new StreamReader(pipe, Encoding.UTF8, false, 4096, leaveOpen: true);
+        await using var writer = new StreamWriter(pipe, new UTF8Encoding(false), 4096, leaveOpen: true) { AutoFlush = true, NewLine = "\n" };
+        var buf = new StringBuilder();
+        var chars = new char[4096];
+        try
+        {
+            while (!ct.IsCancellationRequested && pipe.IsConnected)
+            {
+                int n = await reader.ReadAsync(chars, ct).ConfigureAwait(false);
+                if (n == 0) break;
+                for (int i = 0; i < n; i++)
+                {
+                    if (chars[i] != '\n') { buf.Append(chars[i]); if (buf.Length > MaxLine) return; continue; }
+                    var line = buf.ToString().Trim(); buf.Clear();
+                    if (line.Length == 0) continue;
+                    await writer.WriteLineAsync(await HandleAsync(line).ConfigureAwait(false)).ConfigureAwait(false);
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { }
+    }
+
+    internal async Task<string> HandleAsync(string line)
+    {
+        JsonNode? id = null;
+        try
+        {
+            var req = JsonNode.Parse(line) as JsonObject ?? throw new ArgumentException("request must be a JSON object");
+            id = req["id"]?.DeepClone();
+            var cmd = req["cmd"]?.GetValue<string>() ?? throw new ArgumentException("missing cmd");
+            var args = req["args"] as JsonObject ?? [];
+            var result = await host.Invoke(() => Execute(cmd, args)).ConfigureAwait(false);
+            return new JsonObject { ["id"] = id, ["ok"] = true, ["result"] = result }.ToJsonString();
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or JsonException or FormatException or KeyNotFoundException or InvalidDataException)
+        {
+            return new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = e.Message }.ToJsonString();
+        }
+    }
+
+    private JsonNode? Execute(string cmd, JsonObject a)
+    {
+        switch (cmd)
+        {
+            case "status":
+                return new JsonObject
+                {
+                    ["status"] = host.Status,
+                    ["steamvr"] = host.Vr.State.ToString(),
+                    ["adapter"] = host.Graphics?.AdapterName,
+                    ["workspace"] = host.Workspace.Name,
+                    ["inputError"] = host.LastInputError,
+                    ["surfaces"] = new JsonArray(host.Surfaces.Values.Select(SurfaceJson).ToArray()),
+                };
+            case "sources":
+                return new JsonArray(host.ListSources().Select(s => (JsonNode)new JsonObject
+                {
+                    ["token"] = s.Handle, ["kind"] = s.Kind.ToString(), ["title"] = s.Title, ["process"] = s.ProcessName,
+                    ["minimized"] = s.Minimized, ["elevated"] = s.Elevated, ["width"] = s.Bounds.Width, ["height"] = s.Bounds.Height,
+                }).ToArray());
+            case "surface.add":
+            {
+                long token = a["token"]!.GetValue<long>();
+                var src = host.ListSources().FirstOrDefault(s => s.Handle == token) ?? throw new KeyNotFoundException("That window or display is no longer available.");
+                var s = host.AddSurface(SourceResolver.Describe(src), a["name"]?.GetValue<string>() ?? Shorten(src.Title));
+                return s.Id.ToString();
+            }
+            case "surface.addPanel":
+            {
+                var panel = a["panel"]!.GetValue<string>();
+                if (panel is not ("wrist" or "performance" or "devices")) throw new ArgumentException("unknown panel");
+                var s = host.AddSurface(new SourceDescriptor(SourceKind.Panel, PanelId: panel), a["name"]?.GetValue<string>() ?? panel);
+                return s.Id.ToString();
+            }
+            case "surface.remove":
+                return host.RemoveSurface(Guid.Parse(a["id"]!.GetValue<string>()));
+            case "surface.update":
+            {
+                var rt = Find(a);
+                var m = rt.Model;
+                if (a["name"] is { } n) m.Name = n.GetValue<string>();
+                if (a["visible"] is { } v) m.Visible = v.GetValue<bool>();
+                if (a["width"] is { } w) m.WidthMeters = w.GetValue<float>();
+                if (a["opacity"] is { } o) m.Appearance.Opacity = o.GetValue<float>();
+                if (a["curvature"] is { } c) m.Appearance.Curvature = c.GetValue<float>();
+                if (a["brightness"] is { } b) m.Appearance.Brightness = b.GetValue<float>();
+                if (a["maxFps"] is { } f) m.Capture.MaxFps = f.GetValue<int>();
+                if (a["idleFps"] is { } fi) m.Capture.IdleFps = fi.GetValue<int>();
+                if (a["interactive"] is { } it) m.Behavior.Interactive = it.GetValue<bool>();
+                if (a["locked"] is { } l) m.Behavior.Locked = l.GetValue<bool>();
+                if (a["gazeFade"] is { } gf) m.Behavior.GazeFade = gf.GetValue<bool>();
+                if (a["anchor"] is { } an)
+                {
+                    var kind = Enum.Parse<AnchorKind>(an.GetValue<string>(), true);
+                    var target = new Anchor(kind, kind == AnchorKind.Tracker ? a["tracker"]?.GetValue<string>() : null);
+                    if (!Layout.ChangeAnchor(m, target, Pose.Identity * OriginOf(), host.Vr)) throw new InvalidOperationException("That anchor is not tracked right now.");
+                }
+                m.Clamp();
+                host.MarkDirty();
+                return SurfaceJson(rt);
+            }
+            case "surface.choose":
+            {
+                var rt = Find(a);
+                long token = a["token"]!.GetValue<long>();
+                var src = rt.Candidates.FirstOrDefault(s => s.Handle == token) ?? host.ListSources().FirstOrDefault(s => s.Handle == token)
+                    ?? throw new KeyNotFoundException("That window is no longer available.");
+                rt.Choose(src);
+                host.MarkDirty();
+                return true;
+            }
+            case "workspaces":
+                return new JsonArray(host.Store.List().Select(w => (JsonNode)new JsonObject { ["id"] = w.Id, ["name"] = w.Name, ["favorite"] = w.Favorite, ["surfaces"] = w.Surfaces.Count }).ToArray());
+            case "workspace.load":
+                return host.LoadWorkspace(a["id"]!.GetValue<string>());
+            case "workspace.saveAs":
+            {
+                host.Workspace.Name = a["name"]!.GetValue<string>();
+                host.Workspace.Id = WorkspaceStore.Slug(host.Workspace.Name);
+                host.SaveWorkspace();
+                return host.Workspace.Id;
+            }
+            case "workspace.delete":
+                return host.Store.Delete(a["id"]!.GetValue<string>());
+            case "workspace.export":
+            {
+                var w = host.Store.Load(a["id"]!.GetValue<string>(), out var problem) ?? throw new InvalidDataException(problem ?? "not found");
+                return WorkspaceStore.Serialize(WorkspaceStore.ForExport(w, a["keepTitles"]?.GetValue<bool>() ?? false));
+            }
+            case "workspace.import":
+            {
+                var w = WorkspaceStore.Parse(a["json"]!.GetValue<string>());
+                w.Id = "";
+                foreach (var s in w.Surfaces) s.Visible = true;
+                host.Store.Save(w);
+                return w.Id;
+            }
+            case "recenter":
+                host.Recenter();
+                return true;
+            case "shutdown":
+                host.RequestShutdown();
+                return true;
+            case "hideAll":
+                host.HideAll();
+                return true;
+            default:
+                throw new ArgumentException($"unknown command '{cmd}'");
+        }
+    }
+
+    private Pose OriginOf() => Pose.Identity;   // anchors change relative to the live origin inside the host
+
+    private SurfaceRuntime Find(JsonObject a) =>
+        host.Surfaces.TryGetValue(Guid.Parse(a["id"]!.GetValue<string>()), out var rt) ? rt : throw new KeyNotFoundException("No such surface.");
+
+    private static JsonNode SurfaceJson(SurfaceRuntime rt)
+    {
+        var m = rt.Model;
+        var cap = rt.Capture?.Metrics;
+        return new JsonObject
+        {
+            ["id"] = m.Id.ToString(), ["name"] = m.Name, ["source"] = m.Source.Describe(), ["anchor"] = m.Anchor.ToString(),
+            ["visible"] = m.Visible, ["width"] = m.WidthMeters, ["status"] = rt.Status.ToString(), ["statusText"] = rt.StatusText,
+            ["overlayError"] = rt.Overlay.LastError,
+            ["captureWidth"] = rt.Capture?.Width, ["captureHeight"] = rt.Capture?.Height,
+            ["framesAccepted"] = cap?.FramesAccepted, ["framesDropped"] = cap?.FramesDropped,
+            ["frameAgeP95Ms"] = cap?.FrameAgeMs.Percentile(95), ["copyP95Ms"] = cap?.CopyMs.Percentile(95),
+            ["textureBytes"] = cap?.TextureBytes,
+            ["candidates"] = new JsonArray(rt.Candidates.Select(c => (JsonNode)new JsonObject { ["token"] = c.Handle, ["title"] = c.Title }).ToArray()),
+        };
+    }
+
+    private static string Shorten(string t) => t.Length <= 40 ? t : t[..39] + "…";
+}
