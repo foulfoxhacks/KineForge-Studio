@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge Spatial notification hub (NOTIF-01..04) and the authenticated loopback
+       WebSocket API (SDK-05). Windows only: API tokens are protected with DPAPI. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>KineForge.Notifications</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Notifications.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+</Project>
