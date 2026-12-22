@@ -1,0 +1,5 @@
+{
+  "NAME": "Some OSC Tool",
+  "EXTENSIONS": { "ACCESS": true, "VALUE": true },
+  "OSC_PORT": 9000
+}

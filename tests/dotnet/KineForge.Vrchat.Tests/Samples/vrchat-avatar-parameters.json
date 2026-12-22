@@ -1,0 +1,18 @@
+{
+  "DESCRIPTION": "",
+  "FULL_PATH": "/avatar/parameters",
+  "ACCESS": 0,
+  "CONTENTS": {
+    "VRCEmote": { "DESCRIPTION": "", "FULL_PATH": "/avatar/parameters/VRCEmote", "ACCESS": 3, "TYPE": "i", "VALUE": [0] },
+    "GestureLeftWeight": { "DESCRIPTION": "", "FULL_PATH": "/avatar/parameters/GestureLeftWeight", "ACCESS": 3, "TYPE": "f", "VALUE": [0.0] },
+    "AFK": { "DESCRIPTION": "", "FULL_PATH": "/avatar/parameters/AFK", "ACCESS": 3, "TYPE": "F", "VALUE": [false] },
+    "KF_TrackingActive": { "DESCRIPTION": "", "FULL_PATH": "/avatar/parameters/KF_TrackingActive", "ACCESS": 3, "TYPE": "T", "VALUE": [true] },
+    "VF": {
+      "DESCRIPTION": "", "FULL_PATH": "/avatar/parameters/VF", "ACCESS": 0,
+      "CONTENTS": {
+        "Tail": { "DESCRIPTION": "", "FULL_PATH": "/avatar/parameters/VF/Tail", "ACCESS": 3, "TYPE": "f", "VALUE": [0.25] }
+      }
+    },
+    "Odd": { "DESCRIPTION": "", "FULL_PATH": "/avatar/parameters/Odd", "ACCESS": 3, "TYPE": "s", "VALUE": ["x"] }
+  }
+}
