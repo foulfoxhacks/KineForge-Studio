@@ -42,7 +42,12 @@ internal sealed class SpatialServices : IAsyncDisposable
     {
         _host = host;
         // Raised on the hub's thread: hand it to the host thread, which owns the overlays.
-        Hub.Show += n => _ = host.Invoke(() => { _toasts.Enqueue(n); return true; });
+        Hub.Show += n => _ = host.Invoke(() =>
+        {
+            _toasts.Enqueue(n);
+            while (_toasts.Count > 5) _toasts.Dequeue();   // bounded: only the newest toasts are worth showing (history keeps the rest)
+            return true;
+        });
     }
 
     public async Task StartAsync(bool apiEnabled, int apiPort, CancellationToken ct)

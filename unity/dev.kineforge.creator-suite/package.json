@@ -1,7 +1,7 @@
 {
   "name": "dev.kineforge.creator-suite",
   "displayName": "KineForge Creator Suite",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "unity": "2022.3",
   "description": "Avatar compatibility analysis, tracking preparation, non-destructive optimization proposals and KineForge Avatar Profile export for full-body tracking. Editor only; uses the VRChat Avatars SDK when it is installed and works without it.",
   "keywords": ["kineforge", "full body tracking", "fbt", "avatar", "vrchat", "humanoid"],

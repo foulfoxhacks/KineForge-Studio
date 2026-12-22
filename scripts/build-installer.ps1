@@ -7,7 +7,9 @@
   .\scripts\build-installer.ps1 -SkipBuild   # package what out\ already contains
 #>
 # SPDX-License-Identifier: Apache-2.0
-param([switch]$SkipBuild, [switch]$SkipTests, [switch]$SkipVision, [string]$VpmBaseUrl = '')
+param([switch]$SkipBuild, [switch]$SkipTests, [switch]$SkipVision, [string]$VpmBaseUrl = '',
+      # Also build out\KineForge-Setup-x64-test.exe: same files, own AppId/shortcuts, for install tests next to a real KineForge.
+      [switch]$TestInstaller)
 . (Join-Path $PSScriptRoot 'common.ps1')
 $version = Get-KfVersion
 Write-Host "Packaging KineForge $version"
@@ -22,7 +24,7 @@ if (-not $iscc) { throw 'Inno Setup 6 not found. Run scripts\prerequisites.ps1.'
 $stage = Join-Path $Out 'stage'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory $stage | Out-Null
-foreach ($proj in @('apps\desktop\KineForge.Studio\KineForge.Studio.csproj', 'apps\presence-host\KineForge.Presence\KineForge.Presence.csproj')) {
+foreach ($proj in @('apps\desktop\KineForge.Studio\KineForge.Studio.csproj', 'apps\presence-host\KineForge.Presence\KineForge.Presence.csproj', 'apps\overlay-host\KineForge.Spatial\KineForge.Spatial.csproj')) {
     Invoke-Native dotnet @('publish', (Join-Path $Root $proj), '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         '-p:PublishReadyToRun=false', '-p:DebugType=none', '-o', $stage, '-v', 'q', '-nologo')
 }
@@ -72,6 +74,7 @@ foreach ($old in @('KineForge-Setup-x64.exe', 'KineForge-Portable-x64.zip', 'che
 
 # --- Installer.
 Invoke-Native $iscc @('/Q', "/DAppVersion=$version", "/DStageDir=$stage", "/DOutDir=$Dist", (Join-Path $Root 'installer\kineforge.iss'))
+if ($TestInstaller) { Invoke-Native $iscc @('/Q', '/DTestBuild', "/DAppVersion=$version", "/DStageDir=$stage", "/DOutDir=$Out", (Join-Path $Root 'installer\kineforge.iss')) }
 
 # --- Portable zip: same files plus portable.flag (data then lives in .\data next to the program).
 $portable = Join-Path $Out 'portable\KineForge'

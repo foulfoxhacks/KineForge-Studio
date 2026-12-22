@@ -32,6 +32,6 @@ public interface ISpeechProvider : ISpatialModule
     /// explicit decision.</summary>
     Task<CommandResult> StartAsync(SpeechOptions options, CancellationToken ct);
     /// <summary>Stops listening and returns the final transcript.</summary>
-    Task<CommandResult> StopAsync(CancellationToken ct);
+    new Task<CommandResult> StopAsync(CancellationToken ct);   // stops dictation; the module itself stops through ISpatialModule.StopAsync
     Task CancelAsync();
 }

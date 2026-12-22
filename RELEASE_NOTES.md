@@ -1,4 +1,46 @@
-﻿# KineForge 0.2.0
+# KineForge 0.3.0
+
+Adds **KineForge Spatial (preview)**: desktop windows, a wrist dashboard and alerts inside SteamVR,
+controlled from the new **Spatial** page in Studio.
+
+## Highlights
+
+- **Spatial overlay host** (`KineForge.Spatial.exe`). Shows windows and displays as panels in
+  SteamVR using Windows Graphics Capture on the GPU, with world, head and hand anchors, grab to
+  move, two-hand resize, recenter and an emergency "Hide everything". Controllers can click and
+  scroll in windows; held buttons are always released when focus, the controller or the dashboard
+  changes. Programs running as administrator are view only.
+- **Wrist, performance and devices panels** with the time, session length, tracking state, headset
+  and controller batteries (shown as unknown when a device does not report it), CPU, RAM, GPU and
+  SteamVR frame timing.
+- **Notifications** in the headset, with do-not-disturb, low-battery and tracking-lost alerts.
+- **Local API** (WebSocket on 127.0.0.1, off by default): other programs on this PC can send
+  notifications after you approve them once in Studio.
+- **Workspaces**: save and reopen panel layouts; windows are found again by program and title.
+- Spatial is optional. It never starts SteamVR, your camera or your microphone, and tracking keeps
+  running if Spatial is closed or crashes.
+- Creator Suite 0.3.0: the VRChat performance rank is now shown (it was never computed before).
+
+## Not in this release
+
+The VR keyboard, browser panels, remote streaming, OBS control and game-specific workspaces are not
+implemented yet. Media control, VRChat OSC tools (OSCQuery, chatbox, avatar parameters) and local
+speech exist as tested modules but are not connected to the app yet. See `docs/feature-status.md`.
+
+## Known limitations
+
+- **Spatial has not been tested inside a headset yet.** It was tested on a PC with SteamVR closed.
+  Please report results.
+- The installer is **not code-signed**; Windows SmartScreen will warn. Verify the checksum.
+- Hardware support from 0.2.0 is unchanged and still largely unverified on real devices.
+
+## Verification of this build
+
+See the end of this file for the commands and results of this build.
+
+---
+
+# KineForge 0.2.0
 
 First public release under the KineForge name (formerly FullBody Studio).
 

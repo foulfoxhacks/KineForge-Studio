@@ -88,7 +88,7 @@ internal sealed class ControlPipe(SpatialHost host)
             else result = await host.Invoke(() => Execute(cmd, args)).ConfigureAwait(false);
             return new JsonObject { ["id"] = id, ["ok"] = true, ["result"] = result }.ToJsonString();
         }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or JsonException or FormatException or KeyNotFoundException or InvalidDataException)
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or JsonException or FormatException or KeyNotFoundException or InvalidDataException or NullReferenceException)
         {
             return new JsonObject { ["id"] = id, ["ok"] = false, ["error"] = e.Message }.ToJsonString();
         }

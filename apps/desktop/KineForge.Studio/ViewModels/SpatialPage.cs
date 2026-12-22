@@ -78,14 +78,18 @@ public sealed partial class SpatialViewModel : PageViewModel
         return null;
     }
 
-    public async Task RefreshAsync(bool sources = false)
+    public async Task RefreshAsync(bool sources = false, bool wait = false)
     {
+        // A timer refresh may be in flight; after Start/Stop, wait for it so its stale result cannot win.
+        for (int i = 0; wait && _busy && i < 100; i++) await Task.Delay(50);
         if (_busy) return;
         _busy = true;
         try
         {
             var st = await Call("status", report: false) as JsonObject;
+            bool cameUp = st is not null && !HostRunning;
             HostRunning = st is not null;
+            if (cameUp) sources = true;   // the host may answer only after Start's first refresh
             if (st is null)
             {
                 HostStatus = Host.Running ? "Starting…" : "Not running";
@@ -162,14 +166,14 @@ public sealed partial class SpatialViewModel : PageViewModel
     {
         Message = Host.Start() ? "" : Host.LastError;
         await Task.Delay(1200);
-        await RefreshAsync(sources: true);
+        await RefreshAsync(sources: true, wait: true);
     }
 
     [RelayCommand]
     private async Task Stop()
     {
         await Host.StopAsync();
-        await RefreshAsync();
+        await RefreshAsync(wait: true);
     }
 
     [RelayCommand]
@@ -219,11 +223,15 @@ public sealed partial class SpatialViewModel : PageViewModel
     partial void OnApiEnabledChanged(bool value)
     {
         if (_syncApi) return;
-        _ = Task.Run(async () =>
-        {
-            var r = await Call("api.enable", new JsonObject { ["on"] = value });
-            await Dispatcher.UIThread.InvokeAsync(async () => { if (r is JsonObject o && St.S(o, "reason") is { Length: > 0 } why) Message = why; await RefreshAsync(); });
-        });
+        _ = SetApiAsync(value);
+    }
+
+    private async Task SetApiAsync(bool on)
+    {
+        // Runs on the UI thread: Call and RefreshAsync update bound properties.
+        var r = await Call("api.enable", new JsonObject { ["on"] = on });
+        if (r is JsonObject o && St.S(o, "reason") is { Length: > 0 } why) Message = why;
+        await RefreshAsync();
     }
 
     [RelayCommand] private async Task Approve(SpatialPairingItem p) { await Call("api.approve", new JsonObject { ["id"] = p.Id }); await RefreshAsync(); }

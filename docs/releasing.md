@@ -39,6 +39,15 @@
    `https://foulfoxhacks.github.io/KineForge-Studio/vpm/index.json` (GitHub Pages). The listing
    points at the zip attached to the GitHub release.
 
+## Testing the installer on a PC that already has KineForge
+
+`.\scripts\build-installer.ps1 -TestInstaller` also writes `out\KineForge-Setup-x64-test.exe`. It
+contains the same files but installs as "KineForge Test" with its own AppId, shortcuts, uninstall
+entry and Start-with-Windows value, so installing and uninstalling it never touches a real
+KineForge installation. Remove it with `.\scripts\uninstall.ps1 -AppId '{B0E3C9A4-6A2F-4C55-9C1E-7D0F3E5A2B11}'`.
+Start the installed copy with `KINEFORGE_DATA_DIR` set to a scratch folder so it does not use your
+real data.
+
 ## What `dist\` contains
 
 | File | Purpose |

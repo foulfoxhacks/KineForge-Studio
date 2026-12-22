@@ -31,6 +31,8 @@ tools over VMC and OSC.
   ([how it is computed](docs/motion-quality.md)).
 - **Creator Suite for Unity:** avatar analysis, tracking preparation and non-destructive optimization
   for VRChat avatars ([details](docs/creator-suite.md)).
+- **KineForge Spatial (preview):** desktop windows, a wrist dashboard and alerts inside SteamVR,
+  managed from Studio ([status](docs/spatial/README.md)). Not yet tested inside a headset.
 - **Optional Discord Rich Presence**, profiles, calibration tools, diagnostics, and a plugin system
   that runs plugins in separate, permission-checked processes.
 

@@ -13,18 +13,29 @@
 #ifndef OutDir
   #define OutDir "..\dist"
 #endif
+; /DTestBuild makes an installer that can be installed next to a real KineForge for validation:
+; its own AppId, shortcuts, uninstall entry and Run value, so testing never touches the user's install.
+#ifdef TestBuild
+  #define AppIdGuid "{{B0E3C9A4-6A2F-4C55-9C1E-7D0F3E5A2B11}"
+  #define ProductName "KineForge Test"
+  #define OutputName "KineForge-Setup-x64-test"
+#else
+  #define AppIdGuid "{{6E0C3F2B-8D4A-4F6E-9B1A-3C7D5E2F9A10}"
+  #define ProductName "KineForge"
+  #define OutputName "KineForge-Setup-x64"
+#endif
 
 [Setup]
-AppId={{6E0C3F2B-8D4A-4F6E-9B1A-3C7D5E2F9A10}
-AppName=KineForge
+AppId={#AppIdGuid}
+AppName={#ProductName}
 AppVersion={#AppVersion}
-AppVerName=KineForge {#AppVersion}
+AppVerName={#ProductName} {#AppVersion}
 AppPublisher=KineForge contributors
 AppPublisherURL=https://github.com/foulfoxhacks/KineForge-Studio
 AppSupportURL=https://github.com/foulfoxhacks/KineForge-Studio/issues
 AppComments=Build your movement. Connect your world.
-DefaultDirName={localappdata}\Programs\KineForge
-DefaultGroupName=KineForge
+DefaultDirName={localappdata}\Programs\{#ProductName}
+DefaultGroupName={#ProductName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -32,10 +43,10 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 OutputDir={#OutDir}
-OutputBaseFilename=KineForge-Setup-x64
+OutputBaseFilename={#OutputName}
 SetupIconFile=..\assets\kineforge.ico
 UninstallDisplayIcon={app}\KineForge.exe
-UninstallDisplayName=KineForge {#AppVersion}
+UninstallDisplayName={#ProductName} {#AppVersion}
 WizardStyle=modern
 WizardImageFile=..\assets\brand\wizard-large.bmp
 WizardSmallImageFile=..\assets\brand\wizard-small.bmp
@@ -63,14 +74,14 @@ Type: filesandordirs; Name: "{app}\vision\_internal"
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "portable.flag"
 
 [Icons]
-Name: "{group}\KineForge"; Filename: "{app}\KineForge.exe"
-Name: "{group}\KineForge documentation"; Filename: "{app}\docs\index.md"
-Name: "{group}\Uninstall KineForge"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\KineForge"; Filename: "{app}\KineForge.exe"; Tasks: desktopicon
+Name: "{group}\{#ProductName}"; Filename: "{app}\KineForge.exe"
+Name: "{group}\{#ProductName} documentation"; Filename: "{app}\docs\index.md"
+Name: "{group}\Uninstall {#ProductName}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#ProductName}"; Filename: "{app}\KineForge.exe"; Tasks: desktopicon
 
 [Registry]
 ; Studio's "Start with Windows" writes this value; remove it when KineForge is uninstalled.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "KineForge"; ValueType: none; Flags: uninsdeletevalue dontcreatekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "{#ProductName}"; ValueType: none; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
 Filename: "{app}\KineForge.exe"; Parameters: "--register-driver"; StatusMsg: "Registering the SteamVR driver..."; Flags: runhidden waituntilterminated; Tasks: steamvrdriver
@@ -99,8 +110,8 @@ end;
 function InitializeSetup: Boolean;
 begin
   Result := True;
-  if IsProcessRunning('KineForge.Engine.exe') then
-    if SuppressibleMsgBox('The KineForge tracking engine is running. Close KineForge before continuing.' + #13#10 + 'Continue anyway?', mbConfirmation, MB_YESNO, IDYES) = IDNO then
+  if IsProcessRunning('KineForge.Engine.exe') or IsProcessRunning('KineForge.Spatial.exe') then
+    if SuppressibleMsgBox('KineForge (the tracking engine or Spatial) is running. Close KineForge before continuing.' + #13#10 + 'Continue anyway?', mbConfirmation, MB_YESNO, IDYES) = IDNO then
       Result := False;
 end;
 

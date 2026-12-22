@@ -45,6 +45,19 @@ No third-party components. The module calls Windows system APIs (kernel32, pdh, 
 D3DKMT) through its own P/Invoke declarations; Vortice.DXGI was considered and not needed. Its
 tests use xUnit (Apache-2.0) and Microsoft.NET.Test.Sdk (MIT), which are not shipped.
 
+## KineForge Spatial (VR overlay host, .NET 10)
+
+| Component | Version | License | Shipped as |
+|---|---|---|---|
+| OpenVR C# binding (`openvr_api.cs`, Valve Corporation) | 2.18.4 | BSD-3-Clause | compiled into `KineForge.Spatial.dll` |
+| Vortice.Direct3D11, Vortice.DXGI, Vortice.DirectX (Amer Koleci) | 3.9.0 | MIT | `Vortice.*.dll` |
+| Vortice.Mathematics | 2.1.0 | MIT | `Vortice.Mathematics.dll` |
+| SharpGen.Runtime, SharpGen.Runtime.COM | 2.4.2-beta | MIT | `SharpGen.Runtime*.dll` |
+| Microsoft Windows SDK projection for .NET (CsWinRT) | 10.0.19041 | MIT | `Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll` |
+| SkiaSharp | 2.88.9 | MIT; Skia: BSD-3-Clause | shared with Studio |
+
+The SteamVR action manifest and controller bindings in `input\` are original KineForge files.
+
 ## KineForge Vision (camera tracking, Python bundled with PyInstaller)
 
 | Component | Version | License |
