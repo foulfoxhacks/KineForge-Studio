@@ -28,6 +28,7 @@ internal sealed partial class SpatialServices
     private double _goLiveArmedUntil = -1;
 
     // Keyboard state (one keyboard per host).
+    private const int MaxComposer = 2000;
     private string _composer = "", _partial = "";
     private bool _shift, _symbols, _toChatbox, _typingShown;
     private string? _kbStatus;
@@ -70,7 +71,13 @@ internal sealed partial class SpatialServices
         await Speech.StartAsync(ct).ConfigureAwait(false);   // lists microphones and models only; no worker, no microphone
         Speech.TranscriptReceived += t => _ = _host.Invoke(() =>
         {
-            if (t.Final) { _composer = (_composer.Length > 0 && !_composer.EndsWith(' ') ? _composer + " " : _composer) + t.Text.Trim(); _partial = ""; }
+            if (t.Final)
+            {
+                var joined = (_composer.Length > 0 && !_composer.EndsWith(' ') ? _composer + " " : _composer) + t.Text.Trim();
+                _composer = joined.Length <= MaxComposer ? joined : joined[..MaxComposer];
+                if (_composer.Length > 0 && char.IsHighSurrogate(_composer[^1])) _composer = _composer[..^1];   // never half an emoji
+                _partial = "";
+            }
             else _partial = t.Text;
             Invalidate("keyboard");
             return true;
@@ -288,7 +295,7 @@ internal sealed partial class SpatialServices
                 string k = rows[r][i];
                 string label = _shift && !_symbols ? k.ToUpperInvariant() : k;
                 var rect = new SKRect(24 + i * (kw + 8), y, 24 + i * (kw + 8) + kw, y + kh);
-                Button(c, hits, id, rect, "k" + r + "_" + i, label, () => { _composer += label; if (_shift) _shift = false; ChatTyping(); }, size: 30);
+                Button(c, hits, id, rect, "k" + r + "_" + i, label, () => { if (_composer.Length < MaxComposer) _composer += label; if (_shift) _shift = false; ChatTyping(); }, size: 30);
             }
             y += kh + 8;
         }
@@ -296,7 +303,7 @@ internal sealed partial class SpatialServices
         float x = 24; SKRect R(float width) { var rr = new SKRect(x, y, x + width, y + kh); x += width + 8; return rr; }
         Button(c, hits, id, R(kw * 1.4f), "shift", "Shift", () => _shift = !_shift, active: _shift, size: 22);
         Button(c, hits, id, R(kw * 1.4f), "sym", _symbols ? "abc" : "?123", () => _symbols = !_symbols, size: 22);
-        Button(c, hits, id, R(kw * 4.1f), "space", "space", () => { _composer += " "; ChatTyping(); }, size: 22);
+        Button(c, hits, id, R(kw * 4.1f), "space", "space", () => { if (_composer.Length < MaxComposer) _composer += " "; ChatTyping(); }, size: 22);
         Button(c, hits, id, R(kw * 1.4f), "bksp", "⌫ Back", () => { if (_composer.Length > 0) _composer = RemoveLastElement(_composer); ChatTyping(); }, size: 22);
         Button(c, hits, id, R(w - 24 - x), "clear", "Clear", () => { _composer = _partial = ""; ChatTyping(); }, size: 22);
         y += kh + 14;

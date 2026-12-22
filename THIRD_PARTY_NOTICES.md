@@ -58,6 +58,17 @@ tests use xUnit (Apache-2.0) and Microsoft.NET.Test.Sdk (MIT), which are not shi
 
 The SteamVR action manifest and controller bindings in `input\` are original KineForge files.
 
+The OBS module (`integrations/obs`) has no third-party components: it uses .NET's own WebSocket client.
+
+## KineForge Browser (`apps/browser`)
+
+| Component | Version | License | Shipped as |
+|---|---|---|---|
+| Microsoft Edge WebView2 SDK (Microsoft.Web.WebView2) | 1.0.4402.50 | BSD-3-Clause (Microsoft Corporation) | `Microsoft.Web.WebView2.*.dll`, `WebView2Loader.dll` |
+
+The browser engine itself (the Microsoft Edge WebView2 Runtime) is not shipped. It is installed and
+updated by Windows under Microsoft's own terms.
+
 ## KineForge Vision (camera tracking, Python bundled with PyInstaller)
 
 | Component | Version | License |

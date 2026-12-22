@@ -327,6 +327,7 @@ internal sealed class ControlPipe(SpatialHost host)
             case "speech.status":
             {
                 var sp = host.Services.Speech;
+                if (host.Services.InstallingModel is null && sp.State == SpeechState.Idle) sp.Refresh();   // microphones plugged in since
                 return new JsonObject
                 {
                     ["state"] = sp.State.ToString(), ["capability"] = sp.Capability.State.ToString(), ["reason"] = sp.Capability.Reason, ["error"] = sp.LastError,

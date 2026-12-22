@@ -27,7 +27,9 @@ This page records the decisions made and the status of each part.
 | VRChat | `integrations/vrchat/KineForge.Vrchat` | OSCQuery discovery, chatbox, avatar parameters, OSC inspector |
 | System telemetry | `apps/shared/KineForge.Telemetry` | CPU, RAM, GPU, VRAM, per-process usage |
 | Speech | `apps/speech-host` | Local whisper.cpp transcription worker |
-| Browser, remote streaming | not started | Need dependency decisions (browser engine, client targets) |
+| OBS | `integrations/obs/KineForge.Obs` | obs-websocket 5 client (loopback only), see [obs.md](obs.md) |
+| Browser | `apps/browser/KineForge.Browser` | Microsoft Edge WebView2 browser shown through window capture, see [browser.md](browser.md) |
+| Remote streaming | not started | Needs an encrypted paired transport, hardware encoding and a tested client target |
 
 ### Technology
 
@@ -54,21 +56,21 @@ implemented against the documented API, runs on a PC without a headset, not yet 
 | Workspaces | SP-09 | Done (save, open, delete, export/import in the pipe API) |
 | Game-specific workspaces | SP-10 | Not started |
 | Window and display capture (WGC, GPU-resident) | CAP-01..10 | Done, headset unverified; HDR tone mapping not implemented |
-| Controller input to desktop (SendInput, ownership, release) | INPUT-01..08 | Done, headset unverified; no keyboard text input yet |
-| Wrist dashboard, performance and devices panels | HUD-01..06 | Done, headset unverified; panels are display-only (no buttons on them yet) |
-| Keyboard | KB-01..04 | Not started |
-| Speech | KB-05..08 | Module only |
+| Controller input to desktop (SendInput, ownership, release) | INPUT-01..08 | Done, headset unverified; text input through the VR keyboard |
+| Wrist dashboard, performance and devices panels | HUD-01..06 | Done, headset unverified; built-in panels have controller-pressable buttons |
+| Keyboard | KB-01..04 | Done, headset unverified: keys, symbols, shift, emoji-safe backspace, send to the active window or the VRChat chatbox. Not done: custom layouts, haptic/sound presets, shortcut palette |
+| Speech | KB-05..08 | Done, headset unverified: Dictate on the keyboard, models installed from Studio with SHA-256 check; microphone indicator on the keyboard. Live dictation not tested here (no model installed) |
 | Tracking status in VR and Studio | TRK-02, TRK-06, TRK-07 | Done (state, rate, confidence, camera indicator, tracking-lost alert) |
 | Tracking controls from VR | TRK-03..05 | Not started (use Studio) |
 | Performance and devices | PERF-01..04, PERF-06 | Done (system side tested; SteamVR timing headset unverified) |
 | Budget governor | PERF-05 | Partial: capture frame pacing per surface; no global governor |
-| Media and audio | MEDIA-01..04 | Module only |
-| OBS | MEDIA-05 | Not started |
+| Media and audio | MEDIA-01..04 | Done: media panel (play/pause/next/previous, player switch, output volume, mute) and Studio card. Panel headset unverified; per-app volume only in the pipe API |
+| OBS | MEDIA-05 | Done against a protocol fake, **not tested against a running OBS**: scenes, recording, streaming with explicit confirmation |
 | Notifications | NOTIF-01..05 | Done (hub tested; VR toasts headset unverified) |
 | XSOverlay-format compatibility port | NOTIF-06 | Not started |
-| Browser | WEB-01..05 | Not started |
-| VRChat OSC | VRC-01..07 | Module only |
-| Remote streaming | STREAM-01..08 | Not started |
+| Browser | WEB-01..05 | Partial: a WebView2 window shown through capture (not off-screen rendering), one tab per window, permission and download prompts, private mode, no app bridge. Not done: tabs, per-origin permission memory |
+| VRChat OSC | VRC-01..07 | Connected (opt-in): KF_ status parameters, chatbox from Studio and the keyboard. **Not tested against a running VRChat client**; inspector not shown in Studio |
+| Remote streaming | STREAM-01..08 | Not started: needs an encrypted, paired transport, hardware encoding and a client that can be tested on real hardware |
 | Local API | SDK-05 | Done (off by default, pairing approved in Studio) |
 | Plugin SDK capabilities for Spatial | SDK-01..04, SDK-06 | Not started (existing plugin SDK unchanged) |
 

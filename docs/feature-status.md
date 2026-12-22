@@ -77,22 +77,23 @@ connected, so nothing below has been confirmed inside a headset yet. Details per
 | System telemetry (CPU, RAM, GPU, VRAM, processes) | Tested | 55 tests; first CPU sample after start can be noisy |
 | SteamVR frame timing and device batteries | Hardware unverified | From OpenVR when connected |
 
-### Spatial parts that are built and tested but not yet connected to the app
+### Spatial features added late in 0.3.0
 
-| Module | Status | What is missing |
+| Item | Status | Notes |
 |---|---|---|
-| Media sessions and audio mixer (`integrations/media`) | Tested (39 tests) | No media panel in VR or Studio yet |
-| VRChat OSC: OSCQuery discovery, chatbox gate, avatar parameters, inspector (`integrations/vrchat`) | Tested (81 tests) | Not yet started by Spatial or Studio |
-| Local speech (whisper.cpp worker, `apps/speech-host`) | Tested (35 tests, 6 need a model) | No VR keyboard to dictate into; not in the installer |
+| Media panel and Studio media card (`integrations/media`) | Tested on the PC (39 module tests, live session list and volume read through the host) | Panel buttons in the headset unverified |
+| VR keyboard (KB-01..04) | Built, headset unverified | Text is typed or sent only on Send; never into windows running as administrator |
+| Dictation (`apps/speech-host`, KB-05..08) | Built, not tested end to end | Needs a model installed from Studio; 6 of 41 module tests need a model and were skipped |
+| VRChat OSC: KF_ status parameters and chatbox (`integrations/vrchat`) | Tested (81 module tests), **not tested with VRChat running** | Off by default; turned on in Studio |
+| OBS control (`integrations/obs`, MEDIA-05) | Tested against a protocol fake (12 tests), **not tested with OBS** | Loopback only; going live needs confirmation |
+| Browser panels (`apps/browser`, WEB-01..05) | Partial | WebView2 window shown through capture; prompts for permissions and downloads; private mode |
 
 ### Not implemented
 
 | Item | Why |
 |---|---|
-| VR keyboard (KB-01..04) | Not built yet |
-| Browser panels (WEB-01..05) | Needs a browser engine decision (CEF or WebView2 off-screen) and its security review |
-| Remote desktop streaming (STREAM-01..08) | Needs an encrypted transport and tested client targets |
-| OBS control (MEDIA-05) | Not built yet |
+| Remote desktop streaming (STREAM-01..08) | Needs an encrypted, paired transport, hardware encoding and client targets that can be tested on real hardware |
+| Browser tabs and off-screen rendering (part of WEB-01/02) | This version shows one browser window per panel through window capture |
 | Game-specific automatic workspaces (SP-10) | Not built yet |
 
 ## Not available

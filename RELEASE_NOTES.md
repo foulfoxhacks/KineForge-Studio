@@ -17,26 +17,57 @@ controlled from the new **Spatial** page in Studio.
 - **Local API** (WebSocket on 127.0.0.1, off by default): other programs on this PC can send
   notifications after you approve them once in Studio.
 - **Workspaces**: save and reopen panel layouts; windows are found again by program and title.
+- **Media panel**: play, pause, next and previous for the current Windows media session, output
+  volume and mute, in the headset and on the Spatial page.
+- **VR keyboard** with **dictation**: type with the controllers or dictate with a local whisper.cpp
+  model (installed from Studio, checked against its SHA-256). Text goes only where you send it: the
+  window that has focus, or the VRChat chatbox. The microphone opens only while Dictate is on.
+- **VRChat** (off by default): finds VRChat through OSCQuery and sends KF_ avatar parameters
+  (Spatial open, keyboard open, wrist visible, tracking active and quality, batteries). Unknown values
+  are never sent. Chatbox messages from Studio or the keyboard, within VRChat's limits.
+- **OBS control** through OBS's WebSocket server on this PC: scenes, recording, streaming. Going live
+  always needs confirmation.
+- **KineForge Browser** (Microsoft Edge WebView2) as a panel, with a private mode. Sites ask before
+  using the camera, microphone, location, clipboard or downloads, every time.
 - Spatial is optional. It never starts SteamVR, your camera or your microphone, and tracking keeps
   running if Spatial is closed or crashes.
+- `scripts/uninstall.ps1` removes KineForge and keeps your data unless you ask (with a backup first).
 - Creator Suite 0.3.0: the VRChat performance rank is now shown (it was never computed before).
 
 ## Not in this release
 
-The VR keyboard, browser panels, remote streaming, OBS control and game-specific workspaces are not
-implemented yet. Media control, VRChat OSC tools (OSCQuery, chatbox, avatar parameters) and local
-speech exist as tested modules but are not connected to the app yet. See `docs/feature-status.md`.
+Remote desktop streaming, browser tabs, game-specific workspaces and plugin capabilities for Spatial
+are not implemented. See `docs/feature-status.md` and `docs/spatial/README.md`.
 
 ## Known limitations
 
 - **Spatial has not been tested inside a headset yet.** It was tested on a PC with SteamVR closed.
   Please report results.
+- **VRChat, OBS and dictation were not tested against the real programs** (none were available on
+  the build PC). Their protocols are tested against documented formats.
 - The installer is **not code-signed**; Windows SmartScreen will warn. Verify the checksum.
 - Hardware support from 0.2.0 is unchanged and still largely unverified on real devices.
 
 ## Verification of this build
 
-See the end of this file for the commands and results of this build.
+Built on Windows 11 with .NET SDK 10.0.302, MSVC and Inno Setup 6, on a PC with an NVIDIA GTX 1660 Ti,
+SteamVR installed but **not running**, and no VRChat or OBS.
+
+| Check | Result |
+|---|---|
+| `scripts\build-installer.ps1` (build, all tests, Vision, package) | exit 0 |
+| Native tests (ctest) | 79 of 79 passed |
+| Engine integration test | all passed |
+| .NET tests | 332 passed, 0 failed, 8 skipped (2 media tests need a live media session, 6 speech tests need a downloaded model) |
+| Studio UI test that starts the real Spatial host (`KF_UI_SPATIAL=1`) | passed 5 of 5 runs after fixing a refresh race |
+| Vision self-test | ok (MediaPipe 1.5.0) |
+| Spatial control pipe: status, media, audio, VRChat on/off, chatbox limits, speech, OBS without OBS, unknown commands | expected results and clear errors |
+| KineForge Browser, private window | loaded a page; private profile deleted on close |
+| Test installer (`/DTestBuild`, separate AppId) install, launch Studio and Spatial, `scripts\uninstall.ps1` | installed, ran, removed; the existing KineForge install was not touched |
+| Portable zip | extracted and `KineForge.Spatial.exe --check` ran |
+| `dist\checksums.txt` | all files match |
+
+Not verified: anything inside a headset, VRChat, OBS, live dictation with a model.
 
 ---
 
