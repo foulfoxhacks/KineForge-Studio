@@ -24,7 +24,7 @@ if (-not $iscc) { throw 'Inno Setup 6 not found. Run scripts\prerequisites.ps1.'
 $stage = Join-Path $Out 'stage'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory $stage | Out-Null
-foreach ($proj in @('apps\desktop\KineForge.Studio\KineForge.Studio.csproj', 'apps\presence-host\KineForge.Presence\KineForge.Presence.csproj', 'apps\overlay-host\KineForge.Spatial\KineForge.Spatial.csproj')) {
+foreach ($proj in @('apps\desktop\KineForge.Studio\KineForge.Studio.csproj', 'apps\presence-host\KineForge.Presence\KineForge.Presence.csproj', 'apps\overlay-host\KineForge.Spatial\KineForge.Spatial.csproj', 'apps\browser\KineForge.Browser\KineForge.Browser.csproj')) {
     Invoke-Native dotnet @('publish', (Join-Path $Root $proj), '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         '-p:PublishReadyToRun=false', '-p:DebugType=none', '-o', $stage, '-v', 'q', '-nologo')
 }

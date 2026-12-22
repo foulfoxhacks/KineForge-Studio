@@ -110,7 +110,7 @@ end;
 function InitializeSetup: Boolean;
 begin
   Result := True;
-  if IsProcessRunning('KineForge.Engine.exe') or IsProcessRunning('KineForge.Spatial.exe') then
+  if IsProcessRunning('KineForge.Engine.exe') or IsProcessRunning('KineForge.Spatial.exe') or IsProcessRunning('KineForge.Browser.exe') then
     if SuppressibleMsgBox('KineForge (the tracking engine or Spatial) is running. Close KineForge before continuing.' + #13#10 + 'Continue anyway?', mbConfirmation, MB_YESNO, IDYES) = IDNO then
       Result := False;
 end;

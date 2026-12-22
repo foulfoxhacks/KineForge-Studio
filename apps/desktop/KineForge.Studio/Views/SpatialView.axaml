@@ -57,6 +57,8 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="Add media panel" Command="{Binding AddPanelCommand}" CommandParameter="media" />
               <Button Content="Add keyboard" Command="{Binding AddPanelCommand}" CommandParameter="keyboard" />
+              <Button Content="Add browser" Command="{Binding OpenBrowserCommand}" CommandParameter="normal" ToolTip.Tip="Opens KineForge Browser (Microsoft Edge WebView2) and shows it in the headset" />
+              <Button Content="Add private browser" Command="{Binding OpenBrowserCommand}" CommandParameter="private" ToolTip.Tip="Nothing is kept after it closes: no history, cookies or bookmarks" />
             </StackPanel>
           </StackPanel>
         </Border>

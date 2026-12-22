@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using KineForge.Spatial.Contracts;
 using KineForge.Spatial.Core;
+using KineForge.Spatial.Vr;
 
 namespace KineForge.Spatial.Host;
 
@@ -372,6 +373,7 @@ internal sealed class ControlPipe(SpatialHost host)
             "audio.appMute" => Res(s.Mixer.SetAppMuteAsync(Id(), a["muted"]!.GetValue<bool>())),
             "vrchat.enable" => EnableVrchat(a["on"]!.GetValue<bool>()),
             "obs.connect" => ConnectObs(a),
+            "browser.open" => OpenBrowser(a["private"]?.GetValue<bool>() ?? false, a["url"]?.GetValue<string>()),
             "obs.disconnect" => s.Obs.DisconnectAsync().ContinueWith(_ => (JsonNode?)true, TaskScheduler.Default),
             "obs.scene" => Res(s.Obs.SetSceneAsync(a["scene"]!.GetValue<string>())),
             "obs.record" => Res(s.Obs.SetRecordingAsync(a["on"]!.GetValue<bool>())),
@@ -403,6 +405,34 @@ internal sealed class ControlPipe(SpatialHost host)
         }).ConfigureAwait(false);
         if (!r.Succeeded) throw new InvalidOperationException(r.Message);
         return true;
+    }
+
+    /// <summary>WEB-01: starts KineForge Browser and shows its window as a panel (window capture + pointer input).</summary>
+    private async Task<JsonNode?> OpenBrowser(bool isPrivate, string? url)
+    {
+        if (await host.Invoke(() => host.Vr.State).ConfigureAwait(false) != VrState.Ready) throw new InvalidOperationException("SteamVR is not connected.");
+        var exe = KineForge.Common.AppPaths.FindProgram("KineForge.Browser.exe", "../../KineForge.Browser/release", "../../KineForge.Browser/debug")
+                  ?? throw new InvalidOperationException("KineForge.Browser.exe was not found next to KineForge.");
+        var psi = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
+        if (isPrivate) psi.ArgumentList.Add("--private");
+        if (!string.IsNullOrWhiteSpace(url)) { psi.ArgumentList.Add("--url"); psi.ArgumentList.Add(url); }
+        using var proc = System.Diagnostics.Process.Start(psi) ?? throw new InvalidOperationException("The browser did not start.");
+        for (int i = 0; i < 60; i++)   // up to 15 s for its window
+        {
+            await Task.Delay(250).ConfigureAwait(false);
+            if (proc.HasExited) throw new InvalidOperationException($"The browser closed (exit code {proc.ExitCode}). Is the WebView2 Runtime installed?");
+            var id = await host.Invoke(() =>
+            {
+                var src = host.ListSources().FirstOrDefault(s => s.Kind == SourceKind.Window && Native.Win32.GetWindowThreadProcessId((IntPtr)s.Handle, out uint wp) != 0 && wp == (uint)proc.Id);
+                if (src is null) return (string?)null;
+                var s = host.AddSurface(SourceResolver.Describe(src), isPrivate ? "Browser (private)" : "Browser");
+                s.WidthMeters = 1.0f;
+                host.MarkDirty();
+                return s.Id.ToString();
+            }).ConfigureAwait(false);
+            if (id is not null) return id;
+        }
+        throw new InvalidOperationException("The browser window did not appear in time.");
     }
 
     private static float Volume(JsonObject a) => a["volume"]!.GetValue<float>() is var v && v is >= 0 and <= 1 ? v : throw new ArgumentException("volume must be 0..1");

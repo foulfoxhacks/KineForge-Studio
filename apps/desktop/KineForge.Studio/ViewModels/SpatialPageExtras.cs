@@ -151,6 +151,15 @@ public sealed partial class SpatialViewModel
     }
 
     [RelayCommand]
+    private async Task OpenBrowser(string mode)
+    {
+        Message = "Opening the browser…";
+        if (await Call("browser.open", new JsonObject { ["private"] = mode == "private" }) is not null)
+            Message = mode == "private" ? "Private browser added. Its data is deleted when you close it." : "Browser added. Sites ask before using your camera, microphone or downloads.";
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
     private async Task ObsConnect()
     {
         if (!int.TryParse(ObsPort, out int port) || port is < 1 or > 65535) { Message = "The OBS port must be a number from 1 to 65535."; return; }

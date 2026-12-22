@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge Browser (WEB-01..05): a small Microsoft Edge WebView2 browser that Spatial shows in VR
+       through window capture. No bridge to KineForge: host objects and web messages are off. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>KineForge.Browser</RootNamespace>
+    <AssemblyName>KineForge.Browser</AssemblyName>
+    <ApplicationIcon>..\..\..\assets\kineforge.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\shared\KineForge.Common\KineForge.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+</Project>
