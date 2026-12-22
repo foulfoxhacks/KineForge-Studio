@@ -22,6 +22,13 @@ if (-not $NativeOnly) {
     Invoke-Native dotnet @('build', (Join-Path $Root 'KineForge.sln'), '-c', $Configuration, '-v', 'q', '-nologo')
 }
 if ($Test) {
+    # The engine test uses the engine's fixed pipe and shared-memory names; with KineForge running
+    # it would talk to the user's own engine and change its settings. Refuse instead.
+    $running = @(Get-Process -Name 'KineForge.Engine', 'KineForge.Spatial' -ErrorAction SilentlyContinue)
+    if ($running) {
+        $list = ($running | ForEach-Object { "$($_.Name) (process $($_.Id))" }) -join ', '
+        throw "KineForge is running ($list). Close KineForge before running the tests: they use the same pipe names and would reach your running copy."
+    }
     # The three suites are independent processes; run them side by side and report each result.
     $jobs = @()
     if (-not $DotnetOnly) {

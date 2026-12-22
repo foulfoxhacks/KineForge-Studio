@@ -87,7 +87,7 @@ and results.
 ```powershell
 .\scripts\prerequisites.ps1          # checks the toolchain and creates the Python build environment
 .\scripts\build.ps1 -Test            # engine, driver, apps and all tests
-.\scripts\build-installer.ps1        # installer, portable zip and checksums in dist\
+.\scripts\release.ps1                # installer exe, MSI, portable zip, changelog and checksums in dist\
 ```
 
 Details: [docs/building.md](docs/building.md).

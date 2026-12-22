@@ -67,12 +67,22 @@ hardware compatibility**; see [feature status](feature-status.md).
 ## Package a release
 
 ```powershell
-.\scripts\build-installer.ps1
+.\scripts\release.ps1
 ```
 
-Builds and tests everything, then writes to `dist\`: the installer, the portable zip, the Creator
-Suite `.unitypackage` and VPM package with listing, and `checksums.txt`. See
-[releasing](releasing.md).
+Builds and tests everything, then writes to `dist\`: the installer exe, the MSI, the portable zip,
+the Creator Suite `.unitypackage` and VPM package with listing, a broken-down changelog
+(`CHANGELOG-<version>.md`) and `checksums.txt`. See [releasing](releasing.md).
+
+The parts can also run alone: `build-installer.ps1` (build, test, exe, zip, Creator Suite),
+`build-msi.ps1` (MSI from `out\stage`), `make-changelog.ps1` (changelog only).
+
+**Which installer?** `KineForge-Setup-x64.exe` installs for the current user without administrator
+rights. `KineForge-x64.msi` installs for all users into Program Files and needs administrator
+rights; it suits managed installs (`msiexec /i KineForge-x64.msi /qn`). Use one or the other on a
+PC. The MSI does not register the SteamVR driver; turn that on in Studio. Both keep user data in
+`%LOCALAPPDATA%\KineForge` when uninstalled. The MSI is built with the WiX Toolset 5, which
+`dotnet` downloads from NuGet on the first build; nothing needs installing.
 
 ## Layout
 

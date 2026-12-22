@@ -13,11 +13,20 @@
    ```powershell
    git clean -xdf -e fbs-buildenv     # optional: start from a clean tree
    .\scripts\prerequisites.ps1
-   .\scripts\build-installer.ps1
+   .\scripts\release.ps1 -RequireClean
    ```
 
-   This builds, runs every test suite, builds Vision, stages, smoke-tests the staged engine, and
-   writes `dist\`.
+   This compares the checkout with GitHub `main` (it stops if you are behind or have uncommitted
+   changes), builds, runs every test suite, builds Vision, stages, smoke-tests the staged engine,
+   and writes `dist\`: the installer exe, the MSI, the portable zip, the Creator Suite packages,
+   `CHANGELOG-X.Y.Z.md`, `RELEASE_NOTES.md` and `checksums.txt`. It then checks that every file
+   was made by this run and matches its checksum.
+
+   The changelog is generated from git (`scripts\make-changelog.ps1`): a summary, the highlights
+   and limitations from `RELEASE_NOTES.md`, a table of changes per area, every commit with its
+   description grouped by area, and every changed file. It compares with the newest `v*` tag, or
+   when there is none, with the commit that set the previous version. `-Since <tag or commit>`
+   chooses another starting point.
 5. **Validate the VPM package:** `python tests\vpm\validate_vpm.py dist\vpm`.
 6. **Manual check on a real PC** (at least): install, start, run the setup guide, live tracking
    with a headset, VRChat OSC, SteamVR driver registration and unregistration, uninstall. Note
@@ -30,7 +39,7 @@
    git tag -a vX.Y.Z -m "KineForge X.Y.Z"
    git push origin vX.Y.Z
    gh release create vX.Y.Z --title "KineForge X.Y.Z" --notes-file RELEASE_NOTES.md `
-     dist\KineForge-Setup-x64.exe dist\KineForge-Portable-x64.zip `
+     dist\KineForge-Setup-x64.exe dist\KineForge-x64.msi dist\KineForge-Portable-x64.zip dist\CHANGELOG-X.Y.Z.md `
      dist\KineForge-CreatorSuite-X.Y.Z.unitypackage dist\vpm\dev.kineforge.creator-suite-X.Y.Z.zip `
      dist\checksums.txt
    ```

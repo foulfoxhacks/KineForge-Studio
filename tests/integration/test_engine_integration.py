@@ -110,6 +110,13 @@ def main(exe):
     vx.bind(("127.0.0.1", VMC_PORT))
     vx.settimeout(2.0)
 
+    # The control pipe and shared memory have fixed names. If a KineForge engine is already running
+    # (the user's own), this test would send its commands to that engine and change real settings.
+    if os.path.basename(PIPE) in os.listdir("\\\\.\\pipe\\"):
+        print("ERROR  a KineForge engine is already running on this PC (its control pipe exists).")
+        print("       Close KineForge (Studio and the engine) and run the test again.")
+        sys.exit(2)
+
     proc = subprocess.Popen([exe, "--simulate", "--profile", ppath], env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:

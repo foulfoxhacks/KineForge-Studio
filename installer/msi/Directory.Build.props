@@ -1,0 +1,6 @@
+<!-- Keeps the repository's .NET settings (TargetFramework, artifacts output) out of the WiX project. -->
+<Project>
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\..\out\msi\obj\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>
