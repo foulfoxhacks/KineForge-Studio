@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Interfaces and data types shared by KineForge Spatial and its modules. No implementation,
+       no dependencies: modules reference this project, the Spatial host references the modules. -->
+  <PropertyGroup>
+    <RootNamespace>KineForge.Spatial.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>
