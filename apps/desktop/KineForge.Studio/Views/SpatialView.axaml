@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KineForge.Studio.ViewModels"
+             x:Class="KineForge.Studio.Views.SpatialView"
+             x:Name="Root">
+  <ScrollViewer>
+    <Grid ColumnDefinitions="*,380" Margin="28,20" ColumnSpacing="16">
+      <StackPanel Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="h2" Text="KINEFORGE SPATIAL" />
+            <TextBlock TextWrapping="Wrap" Text="Shows desktop windows, a wrist dashboard and alerts inside SteamVR. It is optional: tracking keeps working without it, and it never starts SteamVR or your camera." />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="Start Spatial" Command="{Binding StartCommand}" IsVisible="{Binding !HostRunning}" />
+              <Button Content="Stop Spatial" Command="{Binding StopCommand}" IsVisible="{Binding HostRunning}" />
+              <Button Content="Recenter" Command="{Binding RecenterCommand}" IsEnabled="{Binding HostRunning}" />
+              <Button Classes="danger" Content="Hide everything" Command="{Binding HideAllCommand}" IsEnabled="{Binding HostRunning}" ToolTip.Tip="Hides every panel and releases any held mouse button or key" />
+            </StackPanel>
+            <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
+              <TextBlock Classes="label" Text="Status" /><TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{Binding HostStatus}" />
+              <TextBlock Grid.Row="1" Classes="label" Text="SteamVR" /><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SteamVr}" />
+              <TextBlock Grid.Row="2" Classes="label" Text="Graphics" /><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Adapter}" />
+              <TextBlock Grid.Row="3" Classes="label" Text="Tracking" /><TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Tracking}" />
+              <TextBlock Grid.Row="4" Classes="label" Text="This PC" /><TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Text="{Binding System}" />
+            </Grid>
+            <TextBlock Classes="warn" TextWrapping="Wrap" Text="{Binding Message}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="PANELS IN THE HEADSET" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Point a controller at a panel to use it, hold grip to move it, grip with both hands to resize. Panels of programs running as administrator are view only." />
+            <ItemsControl ItemsSource="{Binding Surfaces}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SpatialSurfaceItem">
+                  <Border Classes="inset" Margin="0,0,0,6" Padding="10">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                      <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding StatusText}" />
+                        <TextBlock Classes="muted" FontSize="11" Text="{Binding Stats}" />
+                      </StackPanel>
+                      <ComboBox Grid.Column="1" VerticalAlignment="Center" ItemsSource="{x:Static vm:SpatialSurfaceItem.Anchors}" SelectedItem="{Binding Anchor}" ToolTip.Tip="What the panel is attached to" />
+                      <CheckBox Grid.Column="2" VerticalAlignment="Center" Content="Visible" IsChecked="{Binding Visible}" />
+                      <Button Grid.Column="3" VerticalAlignment="Center" Content="Close" Command="{Binding #Root.DataContext.RemoveCommand}" CommandParameter="{Binding}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Add wrist panel" Command="{Binding AddPanelCommand}" CommandParameter="wrist" />
+              <Button Content="Add performance panel" Command="{Binding AddPanelCommand}" CommandParameter="performance" />
+              <Button Content="Add devices panel" Command="{Binding AddPanelCommand}" CommandParameter="devices" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="WINDOWS AND DISPLAYS" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Nothing is captured until you add it here. Protected content (for example DRM video) stays black, and KineForge's own windows are not listed." />
+            <ListBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" MaxHeight="260" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:SpatialSourceItem">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" FontSize="11" Text="{Binding Kind}" />
+                    <TextBlock Classes="muted" FontSize="11" Text="{Binding Note}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="Show in headset" Command="{Binding AddSelectedCommand}" />
+              <Button Content="Refresh list" Command="{Binding RefreshSourcesCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Grid.Column="1" Spacing="12">
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="WORKSPACES" />
+            <TextBlock Classes="muted" FontSize="11" Text="{Binding WorkspaceName, StringFormat='Current: {0}'}" />
+            <ItemsControl ItemsSource="{Binding Workspaces}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SpatialWorkspaceItem">
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,4">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="1" Content="Open" Command="{Binding #Root.DataContext.LoadWorkspaceCommand}" CommandParameter="{Binding}" />
+                    <Button Grid.Column="2" Content="Delete" Command="{Binding #Root.DataContext.DeleteWorkspaceCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+              <TextBox Text="{Binding NewWorkspaceName}" Watermark="Name, e.g. Streaming" />
+              <Button Grid.Column="1" Content="Save as" Command="{Binding SaveWorkspaceCommand}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="NOTIFICATIONS" />
+            <TextBlock Classes="muted" FontSize="11" Text="{Binding NotificationSummary}" />
+            <CheckBox Content="Do not disturb" IsChecked="{Binding DoNotDisturb}" />
+            <ItemsControl ItemsSource="{Binding Notifications}" MaxHeight="220">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SpatialNotificationItem">
+                  <StackPanel Margin="0,0,0,6">
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding Detail}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Send test" Command="{Binding TestNotificationCommand}" />
+              <Button Content="Clear all" Command="{Binding ClearNotificationsCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="LOCAL API (ADVANCED)" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Lets other programs on this PC send notifications to the headset. Only this computer can connect, and each program must be approved here once. Off by default." />
+            <CheckBox Content="Allow programs on this PC to connect" IsChecked="{Binding ApiEnabled}" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding ApiState}" />
+            <ItemsControl ItemsSource="{Binding Pairings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SpatialPairingItem">
+                  <Border Classes="inset" Padding="8" Margin="0,0,0,4">
+                    <StackPanel Spacing="4">
+                      <TextBlock TextWrapping="Wrap" Text="{Binding Client, StringFormat='{}{0} asks to connect (the name is not verified)'}" />
+                      <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding Scopes}" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Classes="primary" Content="Allow" Command="{Binding #Root.DataContext.ApproveCommand}" CommandParameter="{Binding}" />
+                        <Button Content="Deny" Command="{Binding #Root.DataContext.DenyCommand}" CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Clients}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SpatialPairingItem">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Client}" />
+                      <TextBlock Classes="muted" FontSize="11" Text="{Binding Scopes}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Revoke" Command="{Binding #Root.DataContext.RevokeCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

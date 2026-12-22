@@ -6,6 +6,7 @@ using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using KineForge.Spatial.Contracts;
 using KineForge.Spatial.Core;
 
 namespace KineForge.Spatial.Host;
@@ -73,7 +74,18 @@ internal sealed class ControlPipe(SpatialHost host)
             id = req["id"]?.DeepClone();
             var cmd = req["cmd"]?.GetValue<string>() ?? throw new ArgumentException("missing cmd");
             var args = req["args"] as JsonObject ?? [];
-            var result = await host.Invoke(() => Execute(cmd, args)).ConfigureAwait(false);
+            JsonNode? result;
+            if (cmd == "api.enable")
+            {
+                // SDK-05: only an explicit request from Studio turns the listener on.
+                bool on = args["on"]!.GetValue<bool>();
+                int port = args["port"]?.GetValue<int>() ?? host.Settings.LocalApiPort;
+                if (port is < 1024 or > 65535) throw new ArgumentException("port must be 1024..65535");
+                var cap = await host.Services.SetApiAsync(on, port, CancellationToken.None).ConfigureAwait(false);
+                await host.Invoke(() => { host.Settings.LocalApiEnabled = on && cap.IsAvailable; host.Settings.LocalApiPort = port; host.SaveSettings(); return true; }).ConfigureAwait(false);
+                result = new JsonObject { ["state"] = cap.State.ToString(), ["reason"] = cap.Reason };
+            }
+            else result = await host.Invoke(() => Execute(cmd, args)).ConfigureAwait(false);
             return new JsonObject { ["id"] = id, ["ok"] = true, ["result"] = result }.ToJsonString();
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or JsonException or FormatException or KeyNotFoundException or InvalidDataException)
@@ -114,6 +126,15 @@ internal sealed class ControlPipe(SpatialHost host)
                 var panel = a["panel"]!.GetValue<string>();
                 if (panel is not ("wrist" or "performance" or "devices")) throw new ArgumentException("unknown panel");
                 var s = host.AddSurface(new SourceDescriptor(SourceKind.Panel, PanelId: panel), a["name"]?.GetValue<string>() ?? panel);
+                if (panel == "wrist")
+                {
+                    // HUD-02: on the back of the left wrist, facing up toward the eyes. Swap hands with surface.update.
+                    s.Anchor = new Anchor(AnchorKind.LeftHand);
+                    s.Local = new Pose(new System.Numerics.Vector3(0, 0.03f, 0.10f), System.Numerics.Quaternion.CreateFromAxisAngle(System.Numerics.Vector3.UnitX, -1.2f));
+                    s.WidthMeters = 0.16f;
+                }
+                else s.WidthMeters = 0.6f;
+                host.MarkDirty();
                 return s.Id.ToString();
             }
             case "surface.remove":
@@ -182,6 +203,65 @@ internal sealed class ControlPipe(SpatialHost host)
             case "recenter":
                 host.Recenter();
                 return true;
+            case "tracking":
+            {
+                var t = host.Services.Tracking();
+                return new JsonObject { ["engineRunning"] = t.EngineRunning, ["state"] = t.State, ["hz"] = t.Hz, ["latencyMs"] = t.LatencyMs, ["confidence"] = t.Confidence, ["cameraActive"] = t.CameraActive };
+            }
+            case "telemetry":
+            {
+                var s = host.Services.Telemetry.Latest;
+                if (s is null) return null;
+                return new JsonObject
+                {
+                    ["cpuPercent"] = s.CpuPercent.Value, ["ramUsedBytes"] = s.RamUsedBytes.Value, ["ramTotalBytes"] = s.RamTotalBytes.Value,
+                    ["gpus"] = new JsonArray(s.Gpus.Select(g => (JsonNode)new JsonObject { ["name"] = g.AdapterName, ["utilization"] = g.UtilizationPercent.Value, ["vramUsedBytes"] = g.VramUsedBytes.Value, ["vramBudgetBytes"] = g.VramBudgetBytes.Value }).ToArray()),
+                };
+            }
+            case "devices":
+                return new JsonArray((host.Vr.State == Vr.VrState.Ready ? host.Vr.Devices() : []).Select(d => (JsonNode)new JsonObject
+                {
+                    ["role"] = d.Role.ToString(), ["model"] = d.Model, ["tracked"] = d.PoseValid, ["battery"] = d.Battery.Value, ["charging"] = d.Charging,
+                }).ToArray());
+            case "notifications":
+                return new JsonObject
+                {
+                    ["unread"] = host.Services.Hub.UnreadCount, ["doNotDisturb"] = host.Services.Hub.DoNotDisturb,
+                    ["items"] = new JsonArray(host.Services.Hub.History.Reverse().Take(50).Select(n => (JsonNode)new JsonObject
+                    {
+                        ["id"] = n.Id, ["source"] = n.SourceName, ["title"] = n.Request.Title, ["body"] = n.Request.Body,
+                        ["urgency"] = n.Request.Urgency.ToString(), ["received"] = n.Received.ToString("o"), ["read"] = n.Read,
+                    }).ToArray()),
+                };
+            case "notifications.clear":
+                host.Services.Hub.ClearAll();
+                return true;
+            case "notifications.dnd":
+                host.Services.Hub.DoNotDisturb = host.Settings.DoNotDisturb = a["on"]!.GetValue<bool>();
+                host.SaveSettings();
+                return true;
+            case "notifications.test":
+            {
+                var r = host.Services.Hub.Enqueue(SpatialServices.SourceStudio, "KineForge Studio", new NotificationRequest("Test notification", "Notifications are working.", Urgency.Normal, 5));
+                return r.Outcome.ToString();
+            }
+            case "api.status":
+            {
+                var api = host.Services.Api;
+                return new JsonObject
+                {
+                    ["enabled"] = host.Settings.LocalApiEnabled, ["port"] = host.Settings.LocalApiPort,
+                    ["state"] = api?.Capability.State.ToString() ?? "Disabled", ["reason"] = api?.Capability.Reason,
+                    ["pairings"] = new JsonArray((api?.PendingPairings ?? []).Select(p => (JsonNode)new JsonObject { ["id"] = p.Id, ["client"] = p.ClientName, ["scopes"] = new JsonArray(p.RequestedScopes.Select(x => (JsonNode)x).ToArray()) }).ToArray()),
+                    ["clients"] = new JsonArray((api?.Clients ?? []).Select(c => (JsonNode)new JsonObject { ["id"] = c.ClientId, ["name"] = c.Name, ["scopes"] = new JsonArray(c.Scopes.Select(x => (JsonNode)x).ToArray()) }).ToArray()),
+                };
+            }
+            case "api.approve":
+                return host.Services.Api?.ApprovePairing(a["id"]!.GetValue<string>()) ?? false;
+            case "api.deny":
+                return host.Services.Api?.DenyPairing(a["id"]!.GetValue<string>()) ?? false;
+            case "api.revoke":
+                return host.Services.Api?.RevokeClient(a["id"]!.GetValue<string>()) ?? false;
             case "shutdown":
                 host.RequestShutdown();
                 return true;

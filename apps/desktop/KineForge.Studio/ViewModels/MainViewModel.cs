@@ -35,6 +35,7 @@ public partial class MainViewModel : ObservableObject
     public EngineService Engine { get; } = new();
     public CameraHostService Camera { get; } = new();
     public DiscordHostService Discord { get; } = new();
+    public SpatialHostService Spatial { get; } = new();
     public GpuMonitor Gpu { get; } = new();
     public PoseReader Pose { get; } = new();
     public PoseSnapshot Snapshot { get; } = new();
@@ -74,6 +75,7 @@ public partial class MainViewModel : ObservableObject
         Pages.Add(new CameraViewModel(this));
         Pages.Add(new TrackersViewModel(this));
         Pages.Add(new SteamVrViewModel(this));
+        Pages.Add(new SpatialViewModel(this));
         Pages.Add(new VrchatViewModel(this));
         Pages.Add(new DiscordViewModel(this));
         Pages.Add(new MotionStudioViewModel(this));
@@ -252,6 +254,8 @@ public partial class MainViewModel : ObservableObject
         _poseTimer.Stop();
         foreach (var p in Pages.OfType<ExtensionsViewModel>()) p.StopAll();
         Camera.Stop();
+        // Spatial started from this window closes with it; one the user started separately keeps running.
+        if (Spatial.StartedByUs) Spatial.StopAsync().Wait(5000);
         if (Settings.StopEngineOnExit && Engine.StartedByUs) Engine.StopAsync().Wait(3000);
         Settings.Save(AppPaths.SettingsFile);
         Pose.Dispose();

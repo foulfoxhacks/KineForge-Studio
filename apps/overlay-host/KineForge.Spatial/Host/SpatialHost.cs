@@ -21,6 +21,9 @@ internal sealed class HostState
     public float[] OriginPosition { get; set; } = [0, 0, 0];
     public float[] OriginRotation { get; set; } = [0, 0, 0, 1];
     public bool ExitWithSteamVr { get; set; } = true;
+    public bool LocalApiEnabled { get; set; }
+    public int LocalApiPort { get; set; } = KineForge.Notifications.Api.LocalApiOptions.DefaultPort;
+    public bool DoNotDisturb { get; set; }
 }
 
 internal sealed class SpatialHost : IDisposable
@@ -64,7 +67,14 @@ internal sealed class SpatialHost : IDisposable
         _store = new WorkspaceStore(Path.Combine(dir, "workspaces"));
         _statePath = Path.Combine(dir, "state.json");
         LoadState();
+        Services = new SpatialServices(this);
+        Services.Hub.DoNotDisturb = _state.DoNotDisturb;
+        PanelProvider = rt => _gfx is null ? null : Services.Render(rt, _gfx);
     }
+
+    public SpatialServices Services { get; }
+    internal HostState Settings => _state;
+    public void SaveSettings() => SaveState();
 
     /// <summary>Runs <paramref name="a"/> on the host thread and waits for it.</summary>
     public Task<T> Invoke<T>(Func<T> a)
@@ -100,6 +110,7 @@ internal sealed class SpatialHost : IDisposable
             DrainWork();
             _input.Update();
             foreach (var rt in _surfaces.Values) rt.Tick(now, Sources, _vr, _origin);
+            Services.Tick(now, _vr, _gfx!);
             Pointers(now);
             _desktop.ApplyReleases(_own.Tick(now));
             if (_dirtySince >= 0 && now - _dirtySince > 1.0) SaveWorkspace();
@@ -129,6 +140,7 @@ internal sealed class SpatialHost : IDisposable
         _vr.Event += OnVrEvent;
         CreateCursors();
         LoadWorkspace(_state.ActiveWorkspace);
+        Services.OnConnected(Now);
         Status = $"Connected to SteamVR on {_gfx.AdapterName}";
         Log.Info(Status);
     }
@@ -143,6 +155,7 @@ internal sealed class SpatialHost : IDisposable
         foreach (var c in _cursor) c?.Dispose();
         _cursor[0] = _cursor[1] = null;
         _cursorTex?.Dispose(); _cursorTex = null;
+        Services.OnDisconnected();
         _vr.Event -= OnVrEvent;
         _vr.Dispose();
         Status = "SteamVR closed";

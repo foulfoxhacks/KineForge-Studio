@@ -19,6 +19,7 @@ internal static class Icons
     public const string Estimation = "M4 18l5-6 4 3 7-9M4 6h4M16 18h4";
     public const string Camera = "M4 7h3l2-3h6l2 3h3v12H4zM12 10a3 3 0 110 6 3 3 0 010-6z";
     public const string Trackers = "M12 3l7 4v10l-7 4-7-4V7zM12 8v8M8 10l8 4";
+    public const string Spatial = "M3 5h12v9H3zM9 14v3M6 17h6M17 8h4v11h-9v-2";
     public const string SteamVr = "M3 9h18v7a2 2 0 01-2 2h-4l-3-3-3 3H5a2 2 0 01-2-2zM7 12h2m6 0h2";
     public const string Osc = "M3 12h3l3-7 4 14 3-7h5";
     public const string Discord = "M5 5h14v10H9l-4 4zM9 10h.01M15 10h.01";

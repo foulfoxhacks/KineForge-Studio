@@ -24,5 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\KineForge.Spatial.Core\KineForge.Spatial.Core.csproj" />
     <ProjectReference Include="..\..\shared\KineForge.Common\KineForge.Common.csproj" />
+    <ProjectReference Include="..\..\shared\KineForge.Notifications\KineForge.Notifications.csproj" />
+    <ProjectReference Include="..\..\shared\KineForge.Telemetry\KineForge.Telemetry.csproj" />
   </ItemGroup>
 </Project>

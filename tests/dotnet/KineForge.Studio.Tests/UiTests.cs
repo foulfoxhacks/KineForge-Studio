@@ -64,7 +64,7 @@ public sealed class UiTests : IDisposable
         w.Show();
         if (WithEngine) await vm.InitializeAsync();
         Assert.Equal(new[] { "Dashboard", "Live Tracking", "Calibration", "Devices", "Estimation", "Camera Tracking" }, vm.Pages.Take(6).Select(p => p.Title));
-        Assert.Equal(16, vm.Pages.Count);
+        Assert.Equal(17, vm.Pages.Count);
         foreach (var page in vm.Pages)
         {
             vm.SelectedPage = page;
@@ -102,6 +102,42 @@ public sealed class UiTests : IDisposable
         await vm.Onboarding.NextCommand.ExecuteAsync(null);
         Assert.False(vm.ShowOnboarding);
         Assert.True(AppSettings.Load(AppPaths.SettingsFile).FirstRunCompleted);
+        w.Close();
+        vm.Shutdown();
+        return true;
+    }, CancellationToken.None);
+
+    /// <summary>Starts the real KineForge.Spatial.exe (KF_UI_SPATIAL=1; it never starts SteamVR) and drives it from the page.</summary>
+    [Fact]
+    public Task SpatialPageDrivesTheRealHost() => Session.Dispatch(async () =>
+    {
+        if (Environment.GetEnvironmentVariable("KF_UI_SPATIAL") != "1") return true;
+        new AppSettings { FirstRunCompleted = true, AutoStartEngine = false }.Save(AppPaths.SettingsFile);
+        var vm = new MainViewModel(Array.Empty<string>());
+        var w = new MainWindow { DataContext = vm, Width = 1320, Height = 900 };
+        w.Show();
+        var page = vm.Pages.OfType<SpatialViewModel>().Single();
+        vm.SelectedPage = page;
+        await page.StartCommand.ExecuteAsync(null);
+        try
+        {
+        for (int i = 0; i < 40 && !page.HostRunning; i++) { await Task.Delay(250); await page.RefreshAsync(); }
+        Assert.True(page.HostRunning, page.Message);
+        Assert.Contains("SteamVR", page.HostStatus);
+        Assert.NotEmpty(page.Sources);                       // at least one display
+        await page.TestNotificationCommand.ExecuteAsync(null);
+        Assert.Single(page.Notifications);
+        Assert.Equal("Test notification", page.Notifications[0].Title);
+        page.DoNotDisturb = true;
+        await Task.Delay(300);
+        await page.RefreshAsync();
+        Assert.True(page.DoNotDisturb);
+        await Settle(vm);
+        Shoot(w, "page-spatial-running");
+        }
+        finally { await page.StopCommand.ExecuteAsync(null); }
+        Assert.False(page.HostRunning);
+        Assert.False(vm.Spatial.Running);
         w.Close();
         vm.Shutdown();
         return true;

@@ -17,6 +17,8 @@ internal static class Program
         using var cts = new CancellationTokenSource();
         using var host = new SpatialHost();
         host.ShutdownRequested += cts.Cancel;
+        try { host.Services.StartAsync(host.Settings.LocalApiEnabled, host.Settings.LocalApiPort, cts.Token).GetAwaiter().GetResult(); }
+        catch (Exception e) { Log.Error("Starting notifications/telemetry failed: " + e.Message); }
         var pipe = new ControlPipe(host);
         var pipeTask = Task.Run(() => pipe.RunAsync(cts.Token));
         Log.Info($"KineForge Spatial {typeof(Program).Assembly.GetName().Version} started");
@@ -26,6 +28,7 @@ internal static class Program
         {
             cts.Cancel();
             try { pipeTask.Wait(2000); } catch (AggregateException) { }
+            try { host.Services.DisposeAsync().AsTask().Wait(3000); } catch (AggregateException) { }
             Log.Info("KineForge Spatial stopped");
         }
         return 0;
