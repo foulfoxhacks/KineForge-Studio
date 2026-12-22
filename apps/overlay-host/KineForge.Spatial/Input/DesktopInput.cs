@@ -65,7 +65,10 @@ internal sealed class DesktopInput
             inputs.Add(Key(0, c, Win32.KEYEVENTF_UNICODE));
             inputs.Add(Key(0, c, Win32.KEYEVENTF_UNICODE | Win32.KEYEVENTF_KEYUP));
         }
-        if (inputs.Count > 0) { Win32.SendInput((uint)inputs.Count, inputs.ToArray(), Size); Sent += inputs.Count; }
+        if (inputs.Count == 0) return;
+        uint n = Win32.SendInput((uint)inputs.Count, inputs.ToArray(), Size);
+        Sent += n;
+        LastError = n == inputs.Count ? null : "SendInput was blocked (UIPI or secure desktop).";
     }
 
     public void KeyPress(ushort vk, bool down) => Send(Key(vk, 0, down ? 0u : Win32.KEYEVENTF_KEYUP));

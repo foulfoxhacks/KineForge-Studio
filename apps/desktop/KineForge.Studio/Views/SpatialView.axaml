@@ -54,6 +54,10 @@
               <Button Content="Add performance panel" Command="{Binding AddPanelCommand}" CommandParameter="performance" />
               <Button Content="Add devices panel" Command="{Binding AddPanelCommand}" CommandParameter="devices" />
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Add media panel" Command="{Binding AddPanelCommand}" CommandParameter="media" />
+              <Button Content="Add keyboard" Command="{Binding AddPanelCommand}" CommandParameter="keyboard" />
+            </StackPanel>
           </StackPanel>
         </Border>
 
@@ -81,6 +85,67 @@
       </StackPanel>
 
       <StackPanel Grid.Column="1" Spacing="12">
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="MEDIA AND VOLUME" />
+            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding MediaNow}" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding MediaDetail}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding HasMedia}">
+              <Button Content="Previous" Command="{Binding MediaPreviousCommand}" />
+              <Button Classes="primary" Content="{Binding PlayPauseLabel}" Command="{Binding MediaPlayPauseCommand}" />
+              <Button Content="Next" Command="{Binding MediaNextCommand}" />
+            </StackPanel>
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding OutputName}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsEnabled="{Binding HasOutput}">
+              <Slider Minimum="0" Maximum="100" Value="{Binding OutputVolume}" />
+              <CheckBox Grid.Column="1" Content="Mute" IsChecked="{Binding OutputMuted}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="VRCHAT" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Finds VRChat through OSCQuery on this PC and sends KF_ avatar parameters (KF_SpatialOpen, KF_KeyboardOpen, KF_WristVisible, KF_TrackingActive, KF_TrackingQuality, battery levels) when your avatar has them. Tracker poses stay with the tracking engine. Off by default." />
+            <CheckBox Content="Connect to VRChat" IsChecked="{Binding VrchatEnabled}" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding VrchatState}" />
+            <TextBlock Classes="muted" FontSize="10" TextWrapping="Wrap" Text="{Binding VrchatParameters}" IsVisible="{Binding VrchatEnabled}" />
+            <StackPanel Spacing="6" IsVisible="{Binding VrchatEnabled}">
+              <TextBox Text="{Binding ChatboxText}" Watermark="Chatbox message (sent only when you press Send)" MaxLength="400" AcceptsReturn="True" TextWrapping="Wrap" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="muted" FontSize="11" VerticalAlignment="Center" Text="{Binding ChatboxCount, StringFormat='{}{0}/144 characters'}" />
+                <Button Grid.Column="1" Classes="primary" Content="Send" Command="{Binding SendChatboxCommand}" />
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="DICTATION" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Speech to text for the VR keyboard, run on this PC with whisper.cpp. The microphone only opens when you press Dictate on the keyboard, and audio is never saved. A model is downloaded only when you press Install." />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding SpeechState, StringFormat='State: {0}'}" />
+            <ComboBox ItemsSource="{Binding Microphones}" SelectedItem="{Binding SelectedMicrophone}" PlaceholderText="Default microphone" HorizontalAlignment="Stretch" />
+            <ItemsControl ItemsSource="{Binding SpeechModels}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:SpatialModelItem">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,4">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Classes="muted" FontSize="10" TextWrapping="Wrap" Text="{Binding Detail}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <Button Content="Install" IsVisible="{Binding CanInstall}" Command="{Binding #Root.DataContext.InstallModelCommand}" CommandParameter="{Binding}" />
+                      <Button Content="Use" IsVisible="{Binding Installed}" Command="{Binding #Root.DataContext.UseModelCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding InstallState}" />
+          </StackPanel>
+        </Border>
+
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="WORKSPACES" />

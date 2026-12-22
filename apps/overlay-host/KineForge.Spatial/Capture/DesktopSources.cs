@@ -61,6 +61,13 @@ internal static class DesktopSources
     }
 
     /// <summary>Top-level, visible, not cloaked, not a tool window, has a title (like Alt+Tab).</summary>
+    /// <summary>True when the process runs above our integrity level (or cannot be queried at all).</summary>
+    public static bool IsElevatedProcess(uint pid)
+    {
+        int? il = Win32.ProcessIntegrityLevel(pid);
+        return il is null ? Win32.ProcessPath(pid) is null : il > OwnIntegrity;
+    }
+
     private static bool IsCandidate(IntPtr hwnd)
     {
         if (!Win32.IsWindowVisible(hwnd) || Win32.IsCloaked(hwnd)) return false;

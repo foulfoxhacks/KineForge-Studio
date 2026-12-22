@@ -16,7 +16,7 @@ using SkiaSharp;
 
 namespace KineForge.Spatial.Host;
 
-internal sealed class SpatialServices : IAsyncDisposable
+internal sealed partial class SpatialServices : IAsyncDisposable
 {
     public const string SourceBattery = "kineforge.battery";
     public const string SourceTracking = "kineforge.tracking";
@@ -32,6 +32,7 @@ internal sealed class SpatialServices : IAsyncDisposable
     private PanelCanvas? _toastCanvas;
     private double _toastUntil = -1, _nextAlertCheck, _sessionStart = -1;
     private bool _trackingWasLive;
+    private double _nextPublish;
 
     public NotificationHub Hub { get; } = new();
     public SystemTelemetry Telemetry { get; } = new();
@@ -55,6 +56,9 @@ internal sealed class SpatialServices : IAsyncDisposable
         await Hub.StartAsync(ct).ConfigureAwait(false);
         await Telemetry.StartAsync(ct).ConfigureAwait(false);
         if (apiEnabled) await SetApiAsync(true, apiPort, ct).ConfigureAwait(false);
+        Media.SessionsChanged += () => _ = _host.Invoke(() => { Invalidate("media"); return true; });
+        Mixer.Changed += () => _ = _host.Invoke(() => { Invalidate("media"); return true; });
+        await StartExtrasAsync(_host.Settings.VrchatEnabled, ct).ConfigureAwait(false);
     }
 
     /// <summary>SDK-05: the local WebSocket API only listens after the user turns it on.</summary>
@@ -97,6 +101,8 @@ internal sealed class SpatialServices : IAsyncDisposable
         Hub.DashboardOpen = vr.DashboardVisible;
         if (now >= _nextAlertCheck) { _nextAlertCheck = now + 10; Alerts(now, vr); }
         Toasts(now, gfx);
+        SetKeyboardVisible(_host.Surfaces.Values.Any(s => s.Model.Visible && s.Model.Source.PanelId == "keyboard"));
+        if (now >= _nextPublish) { _nextPublish = now + 0.5; PublishParameters(vr); }
     }
 
     /// <summary>Panel surfaces ("wrist", "performance", "devices"). Returns a canvas only when it was redrawn.</summary>
@@ -104,11 +110,11 @@ internal sealed class SpatialServices : IAsyncDisposable
     {
         double now = _host.Now;
         foreach (var dead in _panels.Keys.Where(k => !_host.Surfaces.ContainsKey(k)).ToList())
-        { _panels[dead].Canvas.Dispose(); _panels.Remove(dead); }
+        { _panels[dead].Canvas.Dispose(); _panels.Remove(dead); _hits.Remove(dead); _hover.Remove(dead); }
         var id = rt.Model.Source.PanelId ?? "";
         if (!_panels.TryGetValue(rt.Model.Id, out var p))
         {
-            var (w, h) = id switch { "wrist" => (640, 440), "performance" => (800, 560), _ => (800, 480) };
+            var (w, h) = id switch { "wrist" => (640, 440), "performance" => (800, 560), "media" => (800, 420), "keyboard" => (1000, 720), _ => (800, 480) };
             p = (new PanelCanvas(gfx, w, h), 0);
         }
         if (now < p.Next) { _panels[rt.Model.Id] = p; return null; }
@@ -120,6 +126,8 @@ internal sealed class SpatialServices : IAsyncDisposable
             "wrist" => DrawWrist(c, p.Canvas, now),
             "performance" => DrawPerformance(c, p.Canvas),
             "devices" => DrawDevices(c, p.Canvas),
+            "media" => DrawMedia(c, p.Canvas, rt.Model.Id),
+            "keyboard" => DrawKeyboard(c, p.Canvas, rt.Model.Id),
             _ => DrawUnknown(c, id),
         };
         p.Canvas.Upload();
@@ -304,6 +312,7 @@ internal sealed class SpatialServices : IAsyncDisposable
     {
         OnDisconnected();
         if (Api is not null) { _notificationApi?.Dispose(); await Api.DisposeAsync().ConfigureAwait(false); }
+        await StopExtrasAsync().ConfigureAwait(false);
         await Telemetry.DisposeAsync().ConfigureAwait(false);
         await Hub.DisposeAsync().ConfigureAwait(false);
         _pose.Dispose();

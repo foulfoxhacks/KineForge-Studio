@@ -24,6 +24,9 @@ internal sealed class HostState
     public bool LocalApiEnabled { get; set; }
     public int LocalApiPort { get; set; } = KineForge.Notifications.Api.LocalApiOptions.DefaultPort;
     public bool DoNotDisturb { get; set; }
+    public bool VrchatEnabled { get; set; }
+    public string? SpeechModel { get; set; }
+    public string? SpeechMicrophone { get; set; }
 }
 
 internal sealed class SpatialHost : IDisposable
@@ -38,6 +41,8 @@ internal sealed class SpatialHost : IDisposable
     private readonly Dictionary<Guid, SurfaceRuntime> _surfaces = [];
     private readonly Dictionary<Hand, GrabState> _grabs = [];
     private readonly float[] _scrollAcc = new float[2];
+    private readonly bool[] _panelClick = new bool[2];
+    private readonly Guid?[] _panelHover = new Guid?[2];
     private readonly OverlaySurface?[] _cursor = new OverlaySurface?[2];
     private PanelCanvas? _cursorTex;
     private GraphicsDevice? _gfx;
@@ -211,8 +216,14 @@ internal sealed class SpatialHost : IDisposable
             }
 
             var hit = Nearest(hi);
+            if (_panelHover[h] is { } ph && ph != hit?.rt.Model.Id)
+            {
+                if (_surfaces.TryGetValue(ph, out var old)) Services.PanelLeft(old);
+                _panelHover[h] = null;
+            }
             if (hit is null)
             {
+                _panelClick[h] = hi.Click;
                 _cursor[h]?.Show(false);
                 if (_own.Owner == hand) _desktop.ApplyReleases(_own.Pointer(hand, _own.OwnerSurface ?? Guid.Empty, null, hi.Click, true, now));
                 continue;
@@ -237,6 +248,16 @@ internal sealed class SpatialHost : IDisposable
                 continue;
             }
 
+            if (rt.Model.Source.Kind == SourceKind.Panel)
+            {
+                // Built-in panels: a press (not a hold) on a button runs it.
+                bool press = hi.Click && !_panelClick[h];
+                _panelClick[h] = hi.Click;
+                _panelHover[h] = rt.Model.Id;
+                if (Services.PanelPointer(rt, uv.X, uv.Y, press)) _input.Pulse(hand, 0.01f, 0.2f);
+                continue;
+            }
+            _panelClick[h] = hi.Click;
             if (rt.Status != SurfaceStatus.Live || rt.Live is null || rt.Capture is null) continue;
             var bounds = DesktopSources.CurrentBounds(rt.Live);
             if (bounds is null) continue;
@@ -381,6 +402,21 @@ internal sealed class SpatialHost : IDisposable
         _grabs.Clear();
         foreach (var rt in _surfaces.Values) rt.Model.Visible = false;
         MarkDirty();
+    }
+
+    /// <summary>KB-04: types the keyboard text into the window that has focus, after the user pressed the button.</summary>
+    public bool TypeIntoForeground(string text, out string? why)
+    {
+        why = null;
+        var fg = Native.Win32.GetForegroundWindow();
+        if (fg == IntPtr.Zero) { why = "No window has focus. Click a window on a desktop panel first."; return false; }
+        Native.Win32.GetWindowThreadProcessId(fg, out uint pid);
+        if (pid == (uint)Environment.ProcessId) { why = "KineForge has focus. Click the window to type into first."; return false; }
+        if (Capture.DesktopSources.IsElevatedProcess(pid)) { why = "The active window runs as administrator; Windows does not allow typing into it."; return false; }
+        long before = _desktop.Sent;
+        _desktop.TypeText(text);
+        if (_desktop.Sent == before && text.Length > 0) { why = "Windows blocked the key events."; return false; }
+        return true;
     }
 
     private void ToggleWrist()

@@ -85,6 +85,7 @@ internal sealed class ControlPipe(SpatialHost host)
                 await host.Invoke(() => { host.Settings.LocalApiEnabled = on && cap.IsAvailable; host.Settings.LocalApiPort = port; host.SaveSettings(); return true; }).ConfigureAwait(false);
                 result = new JsonObject { ["state"] = cap.State.ToString(), ["reason"] = cap.Reason };
             }
+            else if (AsyncCommand(cmd, args) is { } pending) result = await pending.ConfigureAwait(false);
             else result = await host.Invoke(() => Execute(cmd, args)).ConfigureAwait(false);
             return new JsonObject { ["id"] = id, ["ok"] = true, ["result"] = result }.ToJsonString();
         }
@@ -124,7 +125,7 @@ internal sealed class ControlPipe(SpatialHost host)
             case "surface.addPanel":
             {
                 var panel = a["panel"]!.GetValue<string>();
-                if (panel is not ("wrist" or "performance" or "devices")) throw new ArgumentException("unknown panel");
+                if (panel is not ("wrist" or "performance" or "devices" or "media" or "keyboard")) throw new ArgumentException("unknown panel");
                 var s = host.AddSurface(new SourceDescriptor(SourceKind.Panel, PanelId: panel), a["name"]?.GetValue<string>() ?? panel);
                 if (panel == "wrist")
                 {
@@ -133,7 +134,14 @@ internal sealed class ControlPipe(SpatialHost host)
                     s.Local = new Pose(new System.Numerics.Vector3(0, 0.03f, 0.10f), System.Numerics.Quaternion.CreateFromAxisAngle(System.Numerics.Vector3.UnitX, -1.2f));
                     s.WidthMeters = 0.16f;
                 }
-                else s.WidthMeters = 0.6f;
+                else if (panel == "keyboard")
+                {
+                    // Below eye level, tilted toward the user, so the controller rays reach it comfortably.
+                    s.Local = new Pose(s.Local.Position + new System.Numerics.Vector3(0, -0.45f, 0.25f),
+                        s.Local.Rotation * System.Numerics.Quaternion.CreateFromAxisAngle(System.Numerics.Vector3.UnitX, -0.6f));
+                    s.WidthMeters = 0.7f;
+                }
+                else s.WidthMeters = panel == "media" ? 0.45f : 0.6f;
                 host.MarkDirty();
                 return s.Id.ToString();
             }
@@ -262,6 +270,67 @@ internal sealed class ControlPipe(SpatialHost host)
                 return host.Services.Api?.DenyPairing(a["id"]!.GetValue<string>()) ?? false;
             case "api.revoke":
                 return host.Services.Api?.RevokeClient(a["id"]!.GetValue<string>()) ?? false;
+            case "media":
+            {
+                var m = host.Services.Media;
+                return new JsonObject
+                {
+                    ["state"] = m.Capability.State.ToString(), ["reason"] = m.Capability.Reason, ["selected"] = m.SelectedSessionId,
+                    ["sessions"] = new JsonArray(m.Sessions.Select(s => (JsonNode)new JsonObject
+                    {
+                        ["id"] = s.Id, ["app"] = s.AppDisplayName ?? s.AppId, ["title"] = s.Title, ["artist"] = s.Artist,
+                        ["state"] = s.State.ToString(), ["controls"] = s.Controls.ToString(), ["current"] = s.IsCurrent,
+                        ["position"] = s.Position?.TotalSeconds, ["duration"] = s.Duration?.TotalSeconds,
+                    }).ToArray()),
+                };
+            }
+            case "media.select":
+                host.Services.Media.SelectedSessionId = a["id"]?.GetValue<string>();
+                return true;
+            case "audio":
+            {
+                var x = host.Services.Mixer;
+                return new JsonObject
+                {
+                    ["state"] = x.Capability.State.ToString(), ["reason"] = x.Capability.Reason,
+                    ["endpoints"] = new JsonArray(x.Endpoints.Select(e => (JsonNode)new JsonObject
+                    { ["id"] = e.Id, ["name"] = e.Name, ["flow"] = e.Flow.ToString(), ["default"] = e.IsDefault, ["volume"] = e.Volume, ["muted"] = e.Muted }).ToArray()),
+                    ["apps"] = new JsonArray(x.AppSessions.Select(s => (JsonNode)new JsonObject
+                    { ["id"] = s.Id, ["endpoint"] = s.EndpointId, ["name"] = s.DisplayName, ["volume"] = s.Volume, ["muted"] = s.Muted, ["active"] = s.Active }).ToArray()),
+                };
+            }
+            case "vrchat.status":
+            {
+                var v = host.Services.Vrchat;
+                return new JsonObject
+                {
+                    ["enabled"] = host.Settings.VrchatEnabled, ["state"] = v?.Capability.State.ToString() ?? "Disabled", ["reason"] = v?.Capability.Reason,
+                    ["target"] = v?.Target is { } t ? $"{t.Name} ({t.Host}:{t.OscPort})" : null, ["isVrchat"] = v?.Target?.IsVrchatClient ?? false,
+                    ["parametersKnown"] = v?.AvatarParametersKnown ?? false, ["parametersProblem"] = v?.AvatarParametersProblem,
+                    ["mappings"] = new JsonArray((v?.MappingStatuses ?? []).Select(s => (JsonNode)JsonValue.Create($"{s.Mapping.Parameter}: {s.State}" + (s.Reason is null ? "" : $" ({s.Reason})"))!).ToArray()),
+                };
+            }
+            case "speech.status":
+            {
+                var sp = host.Services.Speech;
+                return new JsonObject
+                {
+                    ["state"] = sp.State.ToString(), ["capability"] = sp.Capability.State.ToString(), ["reason"] = sp.Capability.Reason, ["error"] = sp.LastError,
+                    ["model"] = host.Settings.SpeechModel, ["microphone"] = host.Settings.SpeechMicrophone,
+                    ["installing"] = host.Services.InstallingModel, ["progress"] = host.Services.InstallProgress, ["installError"] = host.Services.InstallError,
+                    ["microphones"] = new JsonArray(sp.Microphones.Select(m => (JsonNode)new JsonObject { ["id"] = m.Id, ["name"] = m.Name, ["default"] = m.IsDefault }).ToArray()),
+                    ["models"] = new JsonArray(sp.Models.Select(m => (JsonNode)new JsonObject
+                    { ["id"] = m.Id, ["name"] = m.DisplayName, ["languages"] = m.Languages, ["sizeMB"] = Math.Round(m.SizeBytes / 1048576.0), ["license"] = m.License, ["installed"] = m.Installed }).ToArray()),
+                };
+            }
+            case "speech.select":
+                if (a["model"] is { } mo) host.Settings.SpeechModel = mo.GetValue<string>();
+                if (a["microphone"] is { } mi) host.Settings.SpeechMicrophone = mi.GetValue<string>();
+                host.SaveSettings();
+                return true;
+            case "speech.install":
+                // The download happens only because the user pressed Install for this model (checked against its SHA-256).
+                return host.Services.BeginInstallModel(a["model"]!.GetValue<string>());
             case "shutdown":
                 host.RequestShutdown();
                 return true;
@@ -271,6 +340,45 @@ internal sealed class ControlPipe(SpatialHost host)
             default:
                 throw new ArgumentException($"unknown command '{cmd}'");
         }
+    }
+
+    /// <summary>Commands that wait on a module (they must not block the host thread).</summary>
+    private Task<JsonNode?>? AsyncCommand(string cmd, JsonObject a)
+    {
+        var s = host.Services;
+        string Id() => a["id"]?.GetValue<string>() ?? throw new ArgumentException("missing id");
+        return cmd switch
+        {
+            "media.play" => Res(s.Media.PlayAsync(Id())),
+            "media.pause" => Res(s.Media.PauseAsync(Id())),
+            "media.next" => Res(s.Media.NextAsync(Id())),
+            "media.previous" => Res(s.Media.PreviousAsync(Id())),
+            "audio.endpointVolume" => Res(s.Mixer.SetEndpointVolumeAsync(Id(), Volume(a))),
+            "audio.endpointMute" => Res(s.Mixer.SetEndpointMuteAsync(Id(), a["muted"]!.GetValue<bool>())),
+            "audio.appVolume" => Res(s.Mixer.SetAppVolumeAsync(Id(), Volume(a))),
+            "audio.appMute" => Res(s.Mixer.SetAppMuteAsync(Id(), a["muted"]!.GetValue<bool>())),
+            "vrchat.enable" => EnableVrchat(a["on"]!.GetValue<bool>()),
+            // VRC-02: only ever sent from an explicit Send in Studio or on the VR keyboard.
+            "vrchat.chatbox" => Res(s.Vrchat is { } v ? v.SendChatboxAsync(a["text"]!.GetValue<string>(), a["sound"]?.GetValue<bool>() ?? true)
+                                                       : Task.FromResult(CommandResult.Unavailable("VRChat integration is turned off."))),
+            _ => null,
+        };
+    }
+
+    private static float Volume(JsonObject a) => a["volume"]!.GetValue<float>() is var v && v is >= 0 and <= 1 ? v : throw new ArgumentException("volume must be 0..1");
+
+    private static async Task<JsonNode?> Res(Task<CommandResult> t)
+    {
+        var r = await t.ConfigureAwait(false);
+        if (!r.Succeeded) throw new InvalidOperationException($"{r.Status}: {r.Message}");
+        return true;
+    }
+
+    private async Task<JsonNode?> EnableVrchat(bool on)
+    {
+        var cap = await host.Services.SetVrchatAsync(on, CancellationToken.None).ConfigureAwait(false);
+        await host.Invoke(() => { host.Settings.VrchatEnabled = on; host.SaveSettings(); return true; }).ConfigureAwait(false);
+        return new JsonObject { ["state"] = cap.State.ToString(), ["reason"] = cap.Reason };
     }
 
     private Pose OriginOf() => Pose.Identity;   // anchors change relative to the live origin inside the host

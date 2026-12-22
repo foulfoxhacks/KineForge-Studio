@@ -132,6 +132,13 @@ public sealed class UiTests : IDisposable
         await Task.Delay(300);
         await page.RefreshAsync();
         Assert.True(page.DoNotDisturb);
+        // Media, VRChat and dictation cards read the host's real modules.
+        Assert.NotEmpty(page.MediaNow);
+        Assert.NotEmpty(page.SpeechModels);                  // the model catalogue, nothing downloaded
+        Assert.False(page.VrchatEnabled);                    // off by default
+        page.ChatboxText = "test";
+        await page.SendChatboxCommand.ExecuteAsync(null);    // refused: VRChat is off, nothing is sent
+        Assert.Contains("turned off", page.Message);
         await Settle(vm);
         Shoot(w, "page-spatial-running");
         }

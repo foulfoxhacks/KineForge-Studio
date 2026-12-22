@@ -128,6 +128,7 @@ public sealed partial class SpatialViewModel : PageViewModel
                 Replace(Pairings, (api["pairings"] as JsonArray ?? []).OfType<JsonObject>().Select(p => new SpatialPairingItem(St.S(p, "id"), St.S(p, "client"), Scopes(p))));
                 Replace(Clients, (api["clients"] as JsonArray ?? []).OfType<JsonObject>().Select(p => new SpatialPairingItem(St.S(p, "id"), St.S(p, "name"), Scopes(p))));
             }
+            await RefreshExtrasAsync();
             if (sources) await RefreshSources();
         }
         finally { _busy = false; }
@@ -195,7 +196,13 @@ public sealed partial class SpatialViewModel : PageViewModel
     [RelayCommand]
     private async Task AddPanel(string panel)
     {
-        if (await Call("surface.addPanel", new JsonObject { ["panel"] = panel }) is not null) Message = panel == "wrist" ? "Wrist panel added to your left controller." : $"Added the {panel} panel.";
+        if (await Call("surface.addPanel", new JsonObject { ["panel"] = panel }) is not null)
+            Message = panel switch
+            {
+                "wrist" => "Wrist panel added to your left controller.",
+                "keyboard" => "Keyboard added below your view. Text goes nowhere until you press its Send button.",
+                _ => $"Added the {panel} panel.",
+            };
         await RefreshAsync();
     }
 

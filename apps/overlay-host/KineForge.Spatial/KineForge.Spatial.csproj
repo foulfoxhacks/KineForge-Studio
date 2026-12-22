@@ -26,5 +26,8 @@
     <ProjectReference Include="..\..\shared\KineForge.Common\KineForge.Common.csproj" />
     <ProjectReference Include="..\..\shared\KineForge.Notifications\KineForge.Notifications.csproj" />
     <ProjectReference Include="..\..\shared\KineForge.Telemetry\KineForge.Telemetry.csproj" />
+    <ProjectReference Include="..\..\..\integrations\media\KineForge.Media\KineForge.Media.csproj" />
+    <ProjectReference Include="..\..\..\integrations\vrchat\KineForge.Vrchat\KineForge.Vrchat.csproj" />
+    <ProjectReference Include="..\..\speech-host\KineForge.Speech.Client\KineForge.Speech.Client.csproj" />
   </ItemGroup>
 </Project>
