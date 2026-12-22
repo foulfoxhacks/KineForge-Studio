@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge speech worker: whisper.cpp (through Whisper.net) and WASAPI capture in a separate,
+       on-demand process. Started by KineForge.Speech.Client, exits when idle or when its client goes. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>KineForge.Speech</AssemblyName>
+    <RootNamespace>KineForge.Speech.Worker</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+    <!-- CPU runtime (default) and the optional Vulkan runtime (used only when the user prefers GPU). -->
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.6" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KineForge.Speech.Core\KineForge.Speech.Core.csproj" />
+  </ItemGroup>
+  <!-- The Whisper.net runtime packages copy natives for every OS (about 140 MB). Keep Windows x64 only. -->
+  <Target Name="KineForgePruneWhisperNatives" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <_KfWhisperNative Include="@(None)" Condition="$([System.String]::Copy('%(None.FullPath)').ToLowerInvariant().Contains('whisper.net.runtime'))" />
+      <_KfWhisperDrop Include="@(_KfWhisperNative)" Condition="!$([System.String]::Copy('%(_KfWhisperNative.TargetPath)').Replace('\','/').StartsWith('runtimes/win-x64/')) and !$([System.String]::Copy('%(_KfWhisperNative.TargetPath)').Replace('\','/').StartsWith('runtimes/vulkan/win-x64/'))" />
+      <None Remove="@(_KfWhisperDrop)" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Speech.Tests" />
+  </ItemGroup>
+</Project>

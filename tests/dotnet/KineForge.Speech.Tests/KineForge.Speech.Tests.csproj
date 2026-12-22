@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <!-- whisper.cpp CPU natives for the in-process session tests (package build assets are not transitive). -->
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\apps\speech-host\KineForge.Speech.Core\KineForge.Speech.Core.csproj" />
+    <ProjectReference Include="..\..\..\apps\speech-host\KineForge.Speech.Client\KineForge.Speech.Client.csproj" />
+    <!-- The worker: its session is tested in-process, and the client tests start its built exe. -->
+    <ProjectReference Include="..\..\..\apps\speech-host\KineForge.Speech\KineForge.Speech.csproj" />
+  </ItemGroup>
+</Project>

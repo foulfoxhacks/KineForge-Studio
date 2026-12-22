@@ -59,6 +59,28 @@ are not shipped.
 | tzdata 2026.6 | | Apache-2.0 |
 | PyInstaller bootloader | 6.22.3 | GPL-2.0-or-later with the PyInstaller bootloader exception (permits distribution of bundled programs under any license) |
 
+## KineForge Spatial speech worker (`apps/speech-host`, in development, not in a release yet)
+
+Inventory from `dotnet list package --include-transitive` for `KineForge.Speech` (2026-12-22).
+Only the Windows x64 natives are copied to the output; the packages' other platforms are pruned.
+
+| Component | Version | License | Shipped as |
+|---|---|---|---|
+| Whisper.net (Sandro Hanea) | 1.9.6 | MIT | `Whisper.net.dll` |
+| Whisper.net.Runtime (whisper.cpp + ggml, CPU) | 1.9.6 | MIT (package); whisper.cpp and ggml: MIT | `runtimes/win-x64/whisper.dll`, `ggml*-whisper.dll` (2.2 MB) |
+| Whisper.net.Runtime.Vulkan (whisper.cpp + ggml, Vulkan backend) | 1.9.6 | MIT (package); whisper.cpp and ggml: MIT | `runtimes/vulkan/win-x64/*.dll` (42.8 MB); optional GPU path, uses the Vulkan loader of the GPU driver (not shipped) |
+| Whisper.net.Runtime.Metal | 1.9.6 | MIT | transitive dependency for macOS; nothing from it is shipped on Windows |
+| whisper.cpp source inside Whisper.net 1.9.6 | submodule commit 96ec4d9 | MIT | compiled into the natives above |
+| Microsoft.Extensions.AI.Abstractions | 11.1.0 | MIT | dependency of Whisper.net |
+| NAudio.Core, NAudio.Wasapi (Mark Heath) | 3.4.0 | MIT | WASAPI microphone capture and enumeration |
+| System.Numerics.Tensors | 9.0.0 | MIT | dependency of NAudio.Core |
+
+Speech models are **not** shipped. On explicit user request the worker's client downloads whisper
+ggml models from `huggingface.co/ggerganov/whisper.cpp` (revision pinned in
+`apps/speech-host/KineForge.Speech.Core/ModelCatalog.cs`) and checks their SHA-256. The model
+weights are OpenAI Whisper (MIT), converted to ggml by the whisper.cpp project (MIT). The list of
+models, sizes and hashes is in `docs/spatial/speech.md`.
+
 ## KineForge Creator Suite (Unity package)
 
 No third-party code. It optionally calls the VRChat Avatars SDK, which the user installs
