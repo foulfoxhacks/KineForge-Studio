@@ -39,6 +39,12 @@ of release 0.2.0 (`dotnet list package --include-transitive`, the Vision Python 
 Tests use xUnit (Apache-2.0), Microsoft.NET.Test.Sdk (MIT) and Avalonia.Headless (MIT); they
 are not shipped.
 
+## KineForge Spatial system telemetry (`apps/shared/KineForge.Telemetry`, in development)
+
+No third-party components. The module calls Windows system APIs (kernel32, pdh, dxgi, gdi32
+D3DKMT) through its own P/Invoke declarations; Vortice.DXGI was considered and not needed. Its
+tests use xUnit (Apache-2.0) and Microsoft.NET.Test.Sdk (MIT), which are not shipped.
+
 ## KineForge Vision (camera tracking, Python bundled with PyInstaller)
 
 | Component | Version | License |
