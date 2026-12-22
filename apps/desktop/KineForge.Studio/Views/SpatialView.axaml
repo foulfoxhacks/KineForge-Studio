@@ -105,6 +105,34 @@
 
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="OBS" />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Controls OBS Studio on this PC through its WebSocket server (OBS → Tools → WebSocket Server Settings). Scenes and recording change only when you press a button; going live always needs your confirmation." />
+            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding ObsState}" />
+            <StackPanel Spacing="6" IsVisible="{Binding !ObsConnected}">
+              <Grid ColumnDefinitions="80,*" ColumnSpacing="6">
+                <TextBox Text="{Binding ObsPort}" Watermark="Port" />
+                <TextBox Grid.Column="1" Text="{Binding ObsPassword}" PasswordChar="•" Watermark="{Binding ObsPasswordSaved, Converter={x:Static vm:SpatialViewModel.SavedWatermark}}" />
+              </Grid>
+              <CheckBox Content="Remember the password (encrypted for your Windows account)" IsChecked="{Binding ObsRemember}" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Classes="primary" Content="Connect" Command="{Binding ObsConnectCommand}" />
+                <Button Content="Forget saved password" Command="{Binding ObsForgetCommand}" IsVisible="{Binding ObsPasswordSaved}" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding ObsConnected}">
+              <ComboBox ItemsSource="{Binding ObsScenes}" SelectedItem="{Binding ObsScene}" HorizontalAlignment="Stretch" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Content="{Binding ObsRecording, Converter={x:Static vm:SpatialViewModel.RecordLabel}}" Command="{Binding ObsToggleRecordCommand}" />
+                <Button Classes="danger" Content="{Binding ObsStreaming, Converter={x:Static vm:SpatialViewModel.StreamLabel}}" Command="{Binding ObsToggleStreamCommand}" />
+                <Button Content="Disconnect" Command="{Binding ObsDisconnectCommand}" />
+              </StackPanel>
+              <CheckBox Content="I want to go live" IsChecked="{Binding ObsConfirmLive}" IsVisible="{Binding !ObsStreaming}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HostRunning}">
+          <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="VRCHAT" />
             <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Finds VRChat through OSCQuery on this PC and sends KF_ avatar parameters (KF_SpatialOpen, KF_KeyboardOpen, KF_WristVisible, KF_TrackingActive, KF_TrackingQuality, battery levels) when your avatar has them. Tracker poses stay with the tracking engine. Off by default." />
             <CheckBox Content="Connect to VRChat" IsChecked="{Binding VrchatEnabled}" />

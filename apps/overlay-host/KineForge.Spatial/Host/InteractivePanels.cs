@@ -3,6 +3,7 @@
 // parameters and chatbox (VRC-02..04). Nothing is typed, sent or recorded without a button press.
 using KineForge.Media.Audio;
 using KineForge.Media.MediaSessions;
+using KineForge.Obs;
 using KineForge.Spatial.Contracts;
 using KineForge.Spatial.Core;
 using KineForge.Spatial.Gfx;
@@ -23,6 +24,8 @@ internal sealed partial class SpatialServices
     public AudioMixer Mixer { get; } = new();
     public SpeechClient Speech { get; } = new();
     public VrchatOscModule? Vrchat { get; private set; }
+    public ObsClient Obs { get; } = new();
+    private double _goLiveArmedUntil = -1;
 
     // Keyboard state (one keyboard per host).
     private string _composer = "", _partial = "";
@@ -96,6 +99,21 @@ internal sealed partial class SpatialServices
         await Media.DisposeAsync().ConfigureAwait(false);
         await Mixer.DisposeAsync().ConfigureAwait(false);
         if (Vrchat is { } v) await v.DisposeAsync().ConfigureAwait(false);
+        await Obs.DisposeAsync().ConfigureAwait(false);
+    }
+
+    // ------------------------------------------------------------------ OBS password (MEDIA-05)
+
+    private static readonly byte[] ObsEntropy = "KineForge.Spatial.Obs.v1"u8.ToArray();
+
+    public static string ProtectSecret(string s) =>
+        Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(System.Text.Encoding.UTF8.GetBytes(s), ObsEntropy, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+
+    public static string? UnprotectSecret(string? s)
+    {
+        if (string.IsNullOrEmpty(s)) return null;
+        try { return System.Text.Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(Convert.FromBase64String(s), ObsEntropy, System.Security.Cryptography.DataProtectionScope.CurrentUser)); }
+        catch (Exception e) when (e is System.Security.Cryptography.CryptographicException or FormatException) { return null; }
     }
 
     // ------------------------------------------------------------------ VRChat parameters (VRC-03)
@@ -192,7 +210,7 @@ internal sealed partial class SpatialServices
                     () => { var i = sessions.ToList().IndexOf(s); Media.SelectedSessionId = sessions[(i + 1) % sessions.Count].Id; }, size: 22);
         }
         var ep = Mixer.Endpoints.FirstOrDefault(e => e.Flow == AudioFlow.Render && e.IsDefault);
-        float vy = 300;
+        float vy = 290;
         if (ep is null) Theme.DrawText(c, "Output volume: unavailable", 28, vy + 44, 24, Theme.Muted);
         else
         {
@@ -203,7 +221,34 @@ internal sealed partial class SpatialServices
             Button(c, hits, id, new SKRect(314, vy + 40, 414, vy + 100), "vup", "+", () => Run(Mixer.SetEndpointVolumeAsync(eid, Math.Clamp(vol + 0.05f, 0, 1))), size: 36);
             Button(c, hits, id, new SKRect(428, vy + 40, 588, vy + 100), "mute", ep.Muted ? "Unmute" : "Mute", () => Run(Mixer.SetEndpointMuteAsync(eid, !ep.Muted)), active: ep.Muted);
         }
+        DrawObsRow(c, hits, id, w, 412);
         return 2;
+    }
+
+    private void DrawObsRow(SKCanvas c, List<Hit> hits, Guid id, float w, float y)
+    {
+        var o = Obs.Status;
+        if (!o.Connected) { Theme.DrawText(c, "OBS: not connected (connect in Studio → Spatial)", 28, y + 30, 20, Theme.Muted, maxWidth: w - 56); return; }
+        Theme.DrawText(c, "OBS · " + (o.CurrentScene ?? "?"), 28, y + 30, 22, Theme.Text, maxWidth: 230);
+        if (o.Scenes.Count > 1)
+            Button(c, hits, id, new SKRect(270, y, 400, y + 50), "obsScene", "Next scene", () =>
+            {
+                int i = o.Scenes.ToList().IndexOf(o.CurrentScene ?? "");
+                Run(Obs.SetSceneAsync(o.Scenes[(i + 1) % o.Scenes.Count]));
+            }, size: 20);
+        bool rec = o.Recording == true;
+        Button(c, hits, id, new SKRect(410, y, 580, y + 50), "obsRec", rec ? "● Stop recording" : "Record", o.Recording is null ? null : () => Run(Obs.SetRecordingAsync(!rec)), active: rec, size: 20);
+        bool live = o.Streaming == true;
+        bool armed = _host.Now < _goLiveArmedUntil;
+        // Going live needs two presses within 4 seconds; stopping takes one.
+        Button(c, hits, id, new SKRect(590, y, w - 28, y + 50), "obsStream", live ? "● End stream" : armed ? "Press again: go live" : "Go live",
+            o.Streaming is null ? null : () =>
+            {
+                if (live) { Run(Obs.SetStreamingAsync(false)); return; }
+                if (!armed) { _goLiveArmedUntil = _host.Now + 4; return; }
+                _goLiveArmedUntil = -1;
+                Run(Obs.SetStreamingAsync(true));
+            }, active: live || armed, size: 20);
     }
 
     private void Run(Task<CommandResult> t) => _ = t.ContinueWith(r =>

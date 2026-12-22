@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+// OBS card (MEDIA-05) lives here too.
 
 namespace KineForge.Studio.ViewModels;
 
@@ -19,6 +20,12 @@ public sealed record SpatialMicItem(string Id, string Name)
 
 public sealed partial class SpatialViewModel
 {
+    public static readonly Avalonia.Data.Converters.IValueConverter SavedWatermark =
+        new Avalonia.Data.Converters.FuncValueConverter<bool, string>(saved => saved ? "Saved password (leave empty to use it)" : "Password (if OBS asks for one)");
+    public static readonly Avalonia.Data.Converters.IValueConverter RecordLabel =
+        new Avalonia.Data.Converters.FuncValueConverter<bool, string>(on => on ? "Stop recording" : "Start recording");
+    public static readonly Avalonia.Data.Converters.IValueConverter StreamLabel =
+        new Avalonia.Data.Converters.FuncValueConverter<bool, string>(on => on ? "End stream" : "Go live");
     private bool _syncExtras;
     private string? _mediaSession, _outputEndpoint;
 
@@ -30,6 +37,10 @@ public sealed partial class SpatialViewModel
     [ObservableProperty] private string _speechState = "", _installState = "";
     [ObservableProperty] private SpatialMicItem? _selectedMicrophone;
     public ObservableCollection<SpatialModelItem> SpeechModels { get; } = [];
+    public ObservableCollection<string> ObsScenes { get; } = [];
+    [ObservableProperty] private bool _obsConnected, _obsRemember, _obsPasswordSaved, _obsRecording, _obsStreaming, _obsConfirmLive;
+    [ObservableProperty] private string _obsState = "", _obsPassword = "", _obsPort = "4455";
+    [ObservableProperty] private string? _obsScene;
     public ObservableCollection<SpatialMicItem> Microphones { get; } = [];
 
     public int ChatboxCount => new System.Globalization.StringInfo(ChatboxText ?? "").LengthInTextElements;
@@ -65,6 +76,18 @@ public sealed partial class SpatialViewModel
                     St.S(v, "target") is { Length: > 0 } target ? $"Sending to {target}" + (St.B(v, "isVrchat") ? "" : " (not identified as VRChat)") :
                     St.S(v, "reason");
                 VrchatParameters = VrchatEnabled ? string.Join("\n", (v["mappings"] as JsonArray ?? []).Select(x => x?.GetValue<string>())) : "";
+            }
+            if (await Call("obs.status", report: false) is JsonObject ob)
+            {
+                ObsConnected = St.B(ob, "connected");
+                ObsPasswordSaved = St.B(ob, "passwordSaved");
+                ObsRecording = St.B(ob, "recording"); ObsStreaming = St.B(ob, "streaming");
+                if (!ObsConnected) ObsPort = $"{St.D(ob, "port"):0}";
+                ObsState = ObsConnected ? $"Connected (obs-websocket {St.S(ob, "version")})" + (ObsRecording ? " · recording" : "") + (ObsStreaming ? " · LIVE" : "")
+                                        : St.S(ob, "problem") is { Length: > 0 } p ? p : "Not connected";
+                Replace(ObsScenes, (ob["scenes"] as JsonArray ?? []).Select(x => x?.GetValue<string>() ?? ""));
+                ObsScene = St.S(ob, "scene") is { Length: > 0 } sc ? sc : null;
+                if (ObsStreaming) ObsConfirmLive = false;
             }
             if (await Call("speech.status", report: false) is JsonObject sp)
             {
@@ -125,6 +148,35 @@ public sealed partial class SpatialViewModel
         var text = ChatboxText ?? "";
         if (text.Trim().Length == 0) { Message = "Type a message first."; return; }
         if (await Call("vrchat.chatbox", new JsonObject { ["text"] = text }) is not null) { ChatboxText = ""; Message = "Sent to the VRChat chatbox."; }
+    }
+
+    [RelayCommand]
+    private async Task ObsConnect()
+    {
+        if (!int.TryParse(ObsPort, out int port) || port is < 1 or > 65535) { Message = "The OBS port must be a number from 1 to 65535."; return; }
+        var args = new JsonObject { ["port"] = port, ["remember"] = ObsRemember };
+        if (ObsPassword.Length > 0) args["password"] = ObsPassword;
+        if (await Call("obs.connect", args) is not null) { Message = "Connected to OBS."; ObsPassword = ""; }
+        await RefreshAsync();
+    }
+
+    [RelayCommand] private async Task ObsDisconnect() { await Call("obs.disconnect"); await RefreshAsync(); }
+    [RelayCommand] private async Task ObsForget() { await Call("obs.forget"); await RefreshAsync(); }
+    [RelayCommand] private async Task ObsToggleRecord() { await Call("obs.record", new JsonObject { ["on"] = !ObsRecording }); await RefreshAsync(); }
+
+    [RelayCommand]
+    private async Task ObsToggleStream()
+    {
+        if (!ObsStreaming && !ObsConfirmLive) { Message = "Tick \"I want to go live\" first."; return; }
+        await Call("obs.stream", new JsonObject { ["on"] = !ObsStreaming, ["confirm"] = ObsConfirmLive });
+        ObsConfirmLive = false;
+        await RefreshAsync();
+    }
+
+    partial void OnObsSceneChanged(string? value)
+    {
+        if (_syncExtras || value is null) return;
+        _ = Call("obs.scene", new JsonObject { ["scene"] = value });
     }
 
     [RelayCommand]

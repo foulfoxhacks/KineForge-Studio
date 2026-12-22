@@ -284,6 +284,19 @@ internal sealed class ControlPipe(SpatialHost host)
                     }).ToArray()),
                 };
             }
+            case "obs.status":
+            {
+                var o = host.Services.Obs.Status;
+                return new JsonObject
+                {
+                    ["connected"] = o.Connected, ["problem"] = o.Problem, ["version"] = o.Version, ["scene"] = o.CurrentScene,
+                    ["scenes"] = new JsonArray(o.Scenes.Select(x => (JsonNode)x).ToArray()), ["recording"] = o.Recording, ["streaming"] = o.Streaming,
+                    ["port"] = host.Settings.ObsPort, ["passwordSaved"] = host.Settings.ObsPasswordProtected is not null,
+                };
+            }
+            case "obs.forget":
+                host.Settings.ObsPasswordProtected = null; host.SaveSettings();
+                return true;
             case "media.select":
                 host.Services.Media.SelectedSessionId = a["id"]?.GetValue<string>();
                 return true;
@@ -358,11 +371,38 @@ internal sealed class ControlPipe(SpatialHost host)
             "audio.appVolume" => Res(s.Mixer.SetAppVolumeAsync(Id(), Volume(a))),
             "audio.appMute" => Res(s.Mixer.SetAppMuteAsync(Id(), a["muted"]!.GetValue<bool>())),
             "vrchat.enable" => EnableVrchat(a["on"]!.GetValue<bool>()),
+            "obs.connect" => ConnectObs(a),
+            "obs.disconnect" => s.Obs.DisconnectAsync().ContinueWith(_ => (JsonNode?)true, TaskScheduler.Default),
+            "obs.scene" => Res(s.Obs.SetSceneAsync(a["scene"]!.GetValue<string>())),
+            "obs.record" => Res(s.Obs.SetRecordingAsync(a["on"]!.GetValue<bool>())),
+            // Going live is never implied: Studio sends confirm only after the user confirmed.
+            "obs.stream" => a["on"]!.GetValue<bool>() && a["confirm"]?.GetValue<bool>() != true
+                ? throw new ArgumentException("Starting a stream needs confirm: true.")
+                : Res(s.Obs.SetStreamingAsync(a["on"]!.GetValue<bool>())),
             // VRC-02: only ever sent from an explicit Send in Studio or on the VR keyboard.
             "vrchat.chatbox" => Res(s.Vrchat is { } v ? v.SendChatboxAsync(a["text"]!.GetValue<string>(), a["sound"]?.GetValue<bool>() ?? true)
                                                        : Task.FromResult(CommandResult.Unavailable("VRChat integration is turned off."))),
             _ => null,
         };
+    }
+
+    private async Task<JsonNode?> ConnectObs(JsonObject a)
+    {
+        int port = a["port"]?.GetValue<int>() ?? host.Settings.ObsPort;
+        string? password = a["password"]?.GetValue<string>();
+        bool remember = a["remember"]?.GetValue<bool>() ?? false;
+        if (string.IsNullOrEmpty(password)) password = SpatialServices.UnprotectSecret(await host.Invoke(() => host.Settings.ObsPasswordProtected).ConfigureAwait(false));
+        var r = await host.Services.Obs.ConnectAsync("127.0.0.1", port, password).ConfigureAwait(false);
+        await host.Invoke(() =>
+        {
+            host.Settings.ObsPort = port;
+            if (r.Succeeded && remember && !string.IsNullOrEmpty(password)) host.Settings.ObsPasswordProtected = SpatialServices.ProtectSecret(password);
+            if (a["forget"]?.GetValue<bool>() == true) host.Settings.ObsPasswordProtected = null;
+            host.SaveSettings();
+            return true;
+        }).ConfigureAwait(false);
+        if (!r.Succeeded) throw new InvalidOperationException(r.Message);
+        return true;
     }
 
     private static float Volume(JsonObject a) => a["volume"]!.GetValue<float>() is var v && v is >= 0 and <= 1 ? v : throw new ArgumentException("volume must be 0..1");

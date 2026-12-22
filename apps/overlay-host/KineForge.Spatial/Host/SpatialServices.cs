@@ -58,6 +58,7 @@ internal sealed partial class SpatialServices : IAsyncDisposable
         if (apiEnabled) await SetApiAsync(true, apiPort, ct).ConfigureAwait(false);
         Media.SessionsChanged += () => _ = _host.Invoke(() => { Invalidate("media"); return true; });
         Mixer.Changed += () => _ = _host.Invoke(() => { Invalidate("media"); return true; });
+        Obs.Changed += () => _ = _host.Invoke(() => { Invalidate("media"); return true; });
         await StartExtrasAsync(_host.Settings.VrchatEnabled, ct).ConfigureAwait(false);
     }
 
@@ -114,7 +115,7 @@ internal sealed partial class SpatialServices : IAsyncDisposable
         var id = rt.Model.Source.PanelId ?? "";
         if (!_panels.TryGetValue(rt.Model.Id, out var p))
         {
-            var (w, h) = id switch { "wrist" => (640, 440), "performance" => (800, 560), "media" => (800, 420), "keyboard" => (1000, 720), _ => (800, 480) };
+            var (w, h) = id switch { "wrist" => (640, 440), "performance" => (800, 560), "media" => (800, 480), "keyboard" => (1000, 720), _ => (800, 480) };
             p = (new PanelCanvas(gfx, w, h), 0);
         }
         if (now < p.Next) { _panels[rt.Model.Id] = p; return null; }

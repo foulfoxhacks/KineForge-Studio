@@ -27,6 +27,9 @@ internal sealed class HostState
     public bool VrchatEnabled { get; set; }
     public string? SpeechModel { get; set; }
     public string? SpeechMicrophone { get; set; }
+    public int ObsPort { get; set; } = KineForge.Obs.ObsClient.DefaultPort;
+    /// <summary>OBS WebSocket password, DPAPI-protected for this Windows user; only stored when the user asked.</summary>
+    public string? ObsPasswordProtected { get; set; }
 }
 
 internal sealed class SpatialHost : IDisposable

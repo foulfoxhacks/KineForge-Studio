@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge Spatial OBS module (MEDIA-05): obs-websocket 5 client. No third-party dependencies. -->
+  <PropertyGroup>
+    <RootNamespace>KineForge.Obs</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\apps\shared\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Obs.Tests" />
+  </ItemGroup>
+</Project>
