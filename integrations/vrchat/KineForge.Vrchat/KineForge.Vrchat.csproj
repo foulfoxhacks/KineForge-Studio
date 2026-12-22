@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KineForge Spatial VRChat module (VRC-01..04, 06, 07): OSCQuery discovery, chatbox,
+       avatar parameters and the OSC inspector. No third-party dependencies: the OSC codec,
+       the mDNS/DNS-SD client and responder and the OSCQuery HTTP server are written here. -->
+  <PropertyGroup>
+    <RootNamespace>KineForge.Vrchat</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\apps\shared\KineForge.Spatial.Contracts\KineForge.Spatial.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="KineForge.Vrchat.Tests" />
+  </ItemGroup>
+</Project>
