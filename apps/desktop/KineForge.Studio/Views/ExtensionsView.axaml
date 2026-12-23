@@ -10,14 +10,14 @@
             <Button Content="Open plugins folder" Command="{Binding OpenFolderCommand}" />
             <Button Content="Rescan" Command="{Binding RefreshCommand}" />
           </StackPanel>
-          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding Folder}" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Folder}" />
         </StackPanel>
         <ListBox ItemsSource="{Binding Plugins}" SelectedItem="{Binding Selected}" Background="Transparent">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <StackPanel>
                 <TextBlock Text="{Binding Title}" />
-                <TextBlock Classes="muted" FontSize="11" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -39,7 +39,7 @@
                   <CheckBox IsChecked="{Binding Granted}">
                     <StackPanel>
                       <TextBlock Classes="mono" Text="{Binding Id}" />
-                      <TextBlock Classes="muted" FontSize="11" Text="{Binding Description}" />
+                      <TextBlock Classes="muted" FontSize="12" Text="{Binding Description}" />
                     </StackPanel>
                   </CheckBox>
                 </DataTemplate>
@@ -65,7 +65,7 @@
           <StackPanel Spacing="6">
             <TextBlock Classes="h2" Text="HOW PLUGINS ARE ISOLATED" />
             <TextBlock TextWrapping="Wrap" Text="Each plugin runs as its own process inside a Windows Job Object (256 MB memory cap, cannot start other programs, closed with KineForge). It never touches the engine directly: every request goes through a broker that checks the permissions you granted and rate-limits it. Plugins may only provide tracker or IMU data - never headset or controller poses." />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Only install plugins you trust. Isolation limits what a plugin can do through KineForge; it is not a full security sandbox for the rest of your system." />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Only install plugins you trust. Isolation limits what a plugin can do through KineForge; it is not a full security sandbox for the rest of your system." />
           </StackPanel>
         </Border>
       </StackPanel>

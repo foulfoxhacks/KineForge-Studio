@@ -7,7 +7,7 @@
       <Button Content="Refresh" Command="{Binding RefreshCommand}" />
       <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Summary}" />
     </StackPanel>
-    <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="11" Margin="0,10,0,0" TextWrapping="Wrap"
+    <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"
                Text="Trackers without an assignment use the role set in SteamVR → Manage Trackers. An assignment here overrides it for KineForge only. KineForge's own virtual trackers are hidden." />
     <Border Classes="card" Padding="0">
       <DockPanel>
@@ -27,7 +27,7 @@
                   <Grid ColumnDefinitions="200,170,90,180,70,*">
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Classes="mono" Text="{Binding Serial}" />
-                      <TextBlock Classes="muted" FontSize="11" Text="{Binding Role}" />
+                      <TextBlock Classes="muted" FontSize="12" Text="{Binding Role}" />
                     </StackPanel>
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Model}" />
                     <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Kind}" />

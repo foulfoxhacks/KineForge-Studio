@@ -18,7 +18,7 @@
           <TextBlock Classes="h2" Text="SLIMEVR" />
           <TextBlock TextWrapping="Wrap" Text="Option A (recommended): let SlimeVR Server create SteamVR trackers with its own driver. They appear on the Devices page and are fused automatically." />
           <TextBlock TextWrapping="Wrap" Text="Option B: in SlimeVR Server → Settings → OSC → VRChat, set the address to 127.0.0.1 and the port to the network input port above, then enable network input. Choose 'imu' if your setup provides rotation only." />
-          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Status: implemented and tested with synthetic OSC packets; not yet verified with physical SlimeVR hardware." />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Status: implemented and tested with synthetic OSC packets; not yet verified with physical SlimeVR hardware." />
         </StackPanel>
       </Border>
     </StackPanel>

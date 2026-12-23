@@ -23,7 +23,7 @@
             <Button Content="Restore…" Command="{Binding RestoreCommand}" />
           </WrapPanel>
           <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
-          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Backups contain settings, profiles, calibration history and Discord settings. KineForge sends no telemetry." />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Backups contain settings, profiles, calibration history and Discord settings. KineForge sends no telemetry." />
         </StackPanel>
       </Border>
       <Border Classes="card">

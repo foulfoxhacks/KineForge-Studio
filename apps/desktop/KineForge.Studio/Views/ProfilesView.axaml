@@ -13,7 +13,7 @@
             <DataTemplate>
               <StackPanel>
                 <TextBlock Text="{Binding Name}" />
-                <TextBlock Classes="muted" FontSize="11" Text="built-in" IsVisible="{Binding Builtin}" />
+                <TextBlock Classes="muted" FontSize="12" Text="built-in" IsVisible="{Binding Builtin}" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -43,7 +43,7 @@
             <Button Classes="danger" Content="Delete" Command="{Binding DeleteCommand}" />
           </StackPanel>
           <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
-          <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Built-in profiles are restored on upgrade and cannot be deleted. Edits made while a built-in profile is active are saved into it; duplicate it first to keep your own variant. Profiles are versioned JSON (schemaVersion 3); older files are migrated on import." />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Built-in profiles are restored on upgrade and cannot be deleted. Edits made while a built-in profile is active are saved into it; duplicate it first to keep your own variant. Profiles are versioned JSON (schemaVersion 3); older files are migrated on import." />
         </StackPanel>
       </Border>
     </StackPanel>

@@ -23,8 +23,25 @@
         <ToggleButton Content="Confidence colours" IsChecked="{Binding ShowHeatmap}" Margin="0,0,6,6" />
       </WrapPanel>
       <TextBlock DockPanel.Dock="Bottom" Classes="mono muted" Margin="0,8,0,0" Text="{Binding FrameInfo}" />
-      <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="11" Margin="0,6,0,0"
-                 Text="Drag to orbit · right-drag or Shift+drag to pan · wheel to zoom · click a joint to select. Colours: white headset/controller · teal tracker · cyan IMU · green fused · indigo estimated · amber camera · violet simulated · red predicted (held) · orange reconstructed. Larger dots = higher confidence." />
+      <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="4">
+        <!-- Same colours as the 3D view (SkeletonView.SourceColors). -->
+        <WrapPanel>
+          <WrapPanel.Styles>
+            <Style Selector="Ellipse"><Setter Property="Width" Value="9" /><Setter Property="Height" Value="9" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+            <Style Selector="TextBlock"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{StaticResource MutedBrush}" /><Setter Property="Margin" Value="6,0,14,0" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+          </WrapPanel.Styles>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#D9DFE7" /><TextBlock Text="Headset / controller" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#3FB6A8" /><TextBlock Text="Tracker" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#4FC3E0" /><TextBlock Text="IMU" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#E0A040" /><TextBlock Text="Camera" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#9AD27A" /><TextBlock Text="Fused" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#7C8CF0" /><TextBlock Text="Estimated" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#E8875A" /><TextBlock Text="Reconstructed" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#E0605A" /><TextBlock Text="Predicted (held)" /></StackPanel>
+          <StackPanel Orientation="Horizontal"><Ellipse Fill="#B07CE0" /><TextBlock Text="Simulated" /></StackPanel>
+        </WrapPanel>
+        <TextBlock Classes="muted" FontSize="12" Text="Drag to orbit · right-drag or Shift+drag to pan · wheel to zoom · click a joint to inspect it · larger dots mean higher confidence" />
+      </StackPanel>
       <Border Classes="card" Padding="0">
         <c:SkeletonView x:Name="Skeleton" SelectedJoint="{Binding SelectedJoint, Mode=TwoWay}" ShowTrails="{Binding ShowTrails}" ShowGrid="{Binding ShowGrid}"
                         ShowRaw="{Binding ShowRaw}" ShowFused="{Binding ShowFused}" ShowEstimate="{Binding ShowEstimate}" ShowPredicted="{Binding ShowPredicted}"
@@ -36,9 +53,9 @@
         <Border Classes="card">
           <StackPanel Spacing="6">
             <TextBlock Classes="h2" Text="SELECTED JOINT" />
-            <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding SelectedInfo}" />
+            <TextBlock TextWrapping="Wrap" Text="{Binding SelectedInfo}" />
             <TextBlock Classes="mono" FontSize="11" TextWrapping="Wrap" Text="{Binding SelectedSources}" />
-            <TextBlock Classes="muted" FontSize="11" Text="{Binding FeetInfo}" />
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding FeetInfo}" />
           </StackPanel>
         </Border>
         <Border Classes="card">
@@ -47,11 +64,11 @@
             <ItemsControl ItemsSource="{Binding Joints}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Grid ColumnDefinitions="100,80,44,*">
-                    <TextBlock Text="{Binding Name}" FontSize="12" />
-                    <TextBlock Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding Source}" />
-                    <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Confidence}" />
-                    <TextBlock Grid.Column="3" Classes="mono" FontSize="11" Text="{Binding Position}" HorizontalAlignment="Right" />
+                  <Grid ColumnDefinitions="16,108,*,40" Margin="0,1" ToolTip.Tip="{Binding Position}">
+                    <Ellipse Width="8" Height="8" Fill="{Binding SourceBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="12" />
+                    <TextBlock Grid.Column="2" Classes="muted" FontSize="12" Text="{Binding Source}" />
+                    <TextBlock Grid.Column="3" Classes="mono" FontSize="11" Text="{Binding Confidence}" HorizontalAlignment="Right" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -61,7 +78,7 @@
         <Border Classes="card">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="RECORD &amp; REPLAY" />
-            <TextBlock Classes="muted" FontSize="11" Text="Records tracking inputs (device poses) to .kfrec for deterministic replay. Camera images are never recorded." />
+            <TextBlock Classes="muted" FontSize="12" Text="Records tracking inputs (device poses) to .kfrec for deterministic replay. Camera images are never recorded." />
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Button Content="Start recording" Command="{Binding ToggleRecordCommand}" IsVisible="{Binding !Recording}" />
               <Button Classes="danger" Content="Stop recording" Command="{Binding ToggleRecordCommand}" IsVisible="{Binding Recording}" />

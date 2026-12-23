@@ -30,7 +30,7 @@
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="PANELS IN THE HEADSET" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Point a controller at a panel to use it, hold grip to move it, grip with both hands to resize. Panels of programs running as administrator are view only." />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Point a controller at a panel to use it, hold grip to move it, grip with both hands to resize. Panels of programs running as administrator are view only." />
             <ItemsControl ItemsSource="{Binding Surfaces}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:SpatialSurfaceItem">
@@ -38,8 +38,8 @@
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
                       <StackPanel>
                         <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
-                        <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding StatusText}" />
-                        <TextBlock Classes="muted" FontSize="11" Text="{Binding Stats}" />
+                        <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding StatusText}" />
+                        <TextBlock Classes="muted" FontSize="12" Text="{Binding Stats}" />
                       </StackPanel>
                       <ComboBox Grid.Column="1" VerticalAlignment="Center" ItemsSource="{x:Static vm:SpatialSurfaceItem.Anchors}" SelectedItem="{Binding Anchor}" ToolTip.Tip="What the panel is attached to" />
                       <CheckBox Grid.Column="2" VerticalAlignment="Center" Content="Visible" IsChecked="{Binding Visible}" />
@@ -66,14 +66,14 @@
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="WINDOWS AND DISPLAYS" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Nothing is captured until you add it here. Protected content (for example DRM video) stays black, and KineForge's own windows are not listed." />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Nothing is captured until you add it here. Protected content (for example DRM video) stays black, and KineForge's own windows are not listed." />
             <ListBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" MaxHeight="260" Background="Transparent">
               <ListBox.ItemTemplate>
                 <DataTemplate DataType="vm:SpatialSourceItem">
                   <StackPanel>
                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="muted" FontSize="11" Text="{Binding Kind}" />
-                    <TextBlock Classes="muted" FontSize="11" Text="{Binding Note}" />
+                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Kind}" />
+                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Note}" />
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -91,13 +91,13 @@
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="MEDIA AND VOLUME" />
             <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding MediaNow}" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding MediaDetail}" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding MediaDetail}" />
             <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding HasMedia}">
               <Button Content="Previous" Command="{Binding MediaPreviousCommand}" />
               <Button Classes="primary" Content="{Binding PlayPauseLabel}" Command="{Binding MediaPlayPauseCommand}" />
               <Button Content="Next" Command="{Binding MediaNextCommand}" />
             </StackPanel>
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding OutputName}" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding OutputName}" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsEnabled="{Binding HasOutput}">
               <Slider Minimum="0" Maximum="100" Value="{Binding OutputVolume}" />
               <CheckBox Grid.Column="1" Content="Mute" IsChecked="{Binding OutputMuted}" />
@@ -108,8 +108,8 @@
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="OBS" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Controls OBS Studio on this PC through its WebSocket server (OBS → Tools → WebSocket Server Settings). Scenes and recording change only when you press a button; going live always needs your confirmation." />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding ObsState}" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Controls OBS Studio on this PC through its WebSocket server (OBS → Tools → WebSocket Server Settings). Scenes and recording change only when you press a button; going live always needs your confirmation." />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ObsState}" />
             <StackPanel Spacing="6" IsVisible="{Binding !ObsConnected}">
               <Grid ColumnDefinitions="80,*" ColumnSpacing="6">
                 <TextBox Text="{Binding ObsPort}" Watermark="Port" />
@@ -136,14 +136,14 @@
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="VRCHAT" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Finds VRChat through OSCQuery on this PC and sends KF_ avatar parameters (KF_SpatialOpen, KF_KeyboardOpen, KF_WristVisible, KF_TrackingActive, KF_TrackingQuality, battery levels) when your avatar has them. Tracker poses stay with the tracking engine. Off by default." />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Finds VRChat through OSCQuery on this PC and sends KF_ avatar parameters (KF_SpatialOpen, KF_KeyboardOpen, KF_WristVisible, KF_TrackingActive, KF_TrackingQuality, battery levels) when your avatar has them. Tracker poses stay with the tracking engine. Off by default." />
             <CheckBox Content="Connect to VRChat" IsChecked="{Binding VrchatEnabled}" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding VrchatState}" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding VrchatState}" />
             <TextBlock Classes="muted" FontSize="10" TextWrapping="Wrap" Text="{Binding VrchatParameters}" IsVisible="{Binding VrchatEnabled}" />
             <StackPanel Spacing="6" IsVisible="{Binding VrchatEnabled}">
               <TextBox Text="{Binding ChatboxText}" Watermark="Chatbox message (sent only when you press Send)" MaxLength="400" AcceptsReturn="True" TextWrapping="Wrap" />
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="muted" FontSize="11" VerticalAlignment="Center" Text="{Binding ChatboxCount, StringFormat='{}{0}/144 characters'}" />
+                <TextBlock Classes="muted" FontSize="12" VerticalAlignment="Center" Text="{Binding ChatboxCount, StringFormat='{}{0}/144 characters'}" />
                 <Button Grid.Column="1" Classes="primary" Content="Send" Command="{Binding SendChatboxCommand}" />
               </Grid>
             </StackPanel>
@@ -153,8 +153,8 @@
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="DICTATION" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Speech to text for the VR keyboard, run on this PC with whisper.cpp. The microphone only opens when you press Dictate on the keyboard, and audio is never saved. A model is downloaded only when you press Install." />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding SpeechState, StringFormat='State: {0}'}" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Speech to text for the VR keyboard, run on this PC with whisper.cpp. The microphone only opens when you press Dictate on the keyboard, and audio is never saved. A model is downloaded only when you press Install." />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding SpeechState, StringFormat='State: {0}'}" />
             <ComboBox ItemsSource="{Binding Microphones}" SelectedItem="{Binding SelectedMicrophone}" PlaceholderText="Default microphone" HorizontalAlignment="Stretch" />
             <ItemsControl ItemsSource="{Binding SpeechModels}">
               <ItemsControl.ItemTemplate>
@@ -172,14 +172,14 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding InstallState}" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding InstallState}" />
           </StackPanel>
         </Border>
 
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="WORKSPACES" />
-            <TextBlock Classes="muted" FontSize="11" Text="{Binding WorkspaceName, StringFormat='Current: {0}'}" />
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding WorkspaceName, StringFormat='Current: {0}'}" />
             <ItemsControl ItemsSource="{Binding Workspaces}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:SpatialWorkspaceItem">
@@ -201,14 +201,14 @@
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="NOTIFICATIONS" />
-            <TextBlock Classes="muted" FontSize="11" Text="{Binding NotificationSummary}" />
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding NotificationSummary}" />
             <CheckBox Content="Do not disturb" IsChecked="{Binding DoNotDisturb}" />
             <ItemsControl ItemsSource="{Binding Notifications}" MaxHeight="220">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:SpatialNotificationItem">
                   <StackPanel Margin="0,0,0,6">
                     <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding Detail}" />
+                    <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Detail}" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -223,16 +223,16 @@
         <Border Classes="card" IsVisible="{Binding HostRunning}">
           <StackPanel Spacing="8">
             <TextBlock Classes="h2" Text="LOCAL API (ADVANCED)" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Lets other programs on this PC send notifications to the headset. Only this computer can connect, and each program must be approved here once. Off by default." />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Lets other programs on this PC send notifications to the headset. Only this computer can connect, and each program must be approved here once. Off by default." />
             <CheckBox Content="Allow programs on this PC to connect" IsChecked="{Binding ApiEnabled}" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding ApiState}" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding ApiState}" />
             <ItemsControl ItemsSource="{Binding Pairings}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="vm:SpatialPairingItem">
                   <Border Classes="inset" Padding="8" Margin="0,0,0,4">
                     <StackPanel Spacing="4">
                       <TextBlock TextWrapping="Wrap" Text="{Binding Client, StringFormat='{}{0} asks to connect (the name is not verified)'}" />
-                      <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding Scopes}" />
+                      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Scopes}" />
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <Button Classes="primary" Content="Allow" Command="{Binding #Root.DataContext.ApproveCommand}" CommandParameter="{Binding}" />
                         <Button Content="Deny" Command="{Binding #Root.DataContext.DenyCommand}" CommandParameter="{Binding}" />
@@ -248,7 +248,7 @@
                   <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
                     <StackPanel>
                       <TextBlock Text="{Binding Client}" />
-                      <TextBlock Classes="muted" FontSize="11" Text="{Binding Scopes}" />
+                      <TextBlock Classes="muted" FontSize="12" Text="{Binding Scopes}" />
                     </StackPanel>
                     <Button Grid.Column="1" Content="Revoke" Command="{Binding #Root.DataContext.RevokeCommand}" CommandParameter="{Binding}" />
                   </Grid>

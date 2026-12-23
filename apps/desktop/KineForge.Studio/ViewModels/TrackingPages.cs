@@ -106,9 +106,24 @@ public sealed partial class DashboardViewModel : PageViewModel
 // ======================================================================== Live tracking
 public sealed partial class JointRow : ObservableObject
 {
-    public JointRow(int i) { Index = i; Name = Skeleton.JointNames[i]; }
+    public JointRow(int i) { Index = i; Name = Skeleton.JointNames[i]; DisplayName = Friendly(Name); SetSource(0); }
     public int Index { get; }
     public string Name { get; }
+    /// <summary>"LeftShoulder" as "Left shoulder".</summary>
+    public string DisplayName { get; }
+    /// <summary>The joint's source colour, as drawn in the 3D view.</summary>
+    [ObservableProperty] private Avalonia.Media.IBrush _sourceBrush = Avalonia.Media.Brushes.Transparent;
+    private int _sourceIndex = -1;
+    public void SetSource(int source)
+    {
+        if (source == _sourceIndex) return;
+        _sourceIndex = source;
+        var colors = KineForge.Studio.Controls.SkeletonView.SourceColors;
+        SourceBrush = new Avalonia.Media.SolidColorBrush(colors[Math.Clamp(source, 0, colors.Length - 1)]);
+    }
+    private static string Friendly(string name) =>
+        System.Text.RegularExpressions.Regex.Replace(name, "(?<=[a-z])(?=[A-Z])", " ") is var s && s.Length > 1
+            ? s[0] + s[1..].ToLowerInvariant() : s;
     [ObservableProperty] private string _source = "";
     [ObservableProperty] private string _confidence = "";
     [ObservableProperty] private string _position = "";
@@ -176,6 +191,7 @@ public sealed partial class LiveTrackingViewModel : PageViewModel
             var r = Joints[i];
             r.Valid = j.Valid;
             r.Source = Skeleton.Source(j.Source);
+            r.SetSource(j.Source);
             r.Confidence = $"{j.Confidence * 100:0}%";
             r.Position = $"{j.Position.X:+0.00;-0.00} {j.Position.Y:+0.00;-0.00} {j.Position.Z:+0.00;-0.00}";
         }

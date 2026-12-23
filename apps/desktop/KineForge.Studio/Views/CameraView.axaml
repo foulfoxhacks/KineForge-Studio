@@ -6,7 +6,7 @@
       <Border Classes="card">
         <StackPanel Spacing="10">
           <TextBlock Classes="h2" Text="CAMERA HOST" />
-          <TextBlock Classes="muted" FontSize="11" Text="Runs MediaPipe Pose Landmarker in a separate process. Frames are processed in memory and discarded; no video or images are saved. The preview window is only shown if you enable it." />
+          <TextBlock Classes="muted" FontSize="12" Text="Runs MediaPipe Pose Landmarker in a separate process. Frames are processed in memory and discarded; no video or images are saved. The preview window is only shown if you enable it." />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Classes="primary" Content="Start camera" Command="{Binding StartCommand}" IsVisible="{Binding !Running}" />
             <Button Content="Stop camera" Command="{Binding StopCommand}" IsVisible="{Binding Running}" />
@@ -41,7 +41,7 @@
       <Border Classes="card">
         <StackPanel Spacing="8">
           <TextBlock Classes="h2" Text="ALIGNMENT" />
-          <TextBlock Classes="muted" FontSize="11" Text="Camera space must be aligned to SteamVR space before camera joints are useful. Face the camera for a quick alignment, or use precise alignment on the Calibration page." />
+          <TextBlock Classes="muted" FontSize="12" Text="Camera space must be aligned to SteamVR space before camera joints are useful. Face the camera for a quick alignment, or use precise alignment on the Calibration page." />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Content="Align facing camera" Command="{Binding AlignFacingCommand}" />
             <Button Content="Open calibration" Command="{Binding OpenCalibrationCommand}" />

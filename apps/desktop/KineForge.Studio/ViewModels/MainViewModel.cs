@@ -23,6 +23,8 @@ public abstract partial class PageViewModel : ObservableObject
     public string Subtitle { get; }
     /// <summary>SVG path data (24x24 box) for the navigation icon.</summary>
     public string Icon { get; }
+    /// <summary>Sidebar section label shown above this page; set on the first page of each section.</summary>
+    public string? GroupHeader { get; set; }
     public virtual void OnStatus(JsonObject status) { }
     public virtual void OnPose(PoseSnapshot snap) { }
     public virtual void OnShown() { }
@@ -45,9 +47,12 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _showOnboarding;
     [ObservableProperty] private OnboardingViewModel? _onboarding;
     [ObservableProperty] private string _toast = "";
-    [ObservableProperty] private bool _engineOnline;
-    [ObservableProperty] private string _engineSummary = "Starting engine…";
-    [ObservableProperty] private string _modeLabel = "";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(EngineOff))] private bool _engineOnline;
+    [ObservableProperty] private string _engineSummary = "Engine not running";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(EngineOff))] private bool _engineStarting;
+    /// <summary>Neither running nor starting: the sidebar shows a grey dot and Start engine.</summary>
+    public bool EngineOff => !EngineOnline && !EngineStarting;
+    [ObservableProperty] private string _modeLabel = "OFFLINE";
     [ObservableProperty] private JsonObject? _status;
 
     /// <summary>The active profile document (schemas/profile.schema.json).</summary>
@@ -67,23 +72,17 @@ public partial class MainViewModel : ObservableObject
         SeedBuiltinProfiles();
         LoadActiveProfile(Settings.ActiveProfile);
 
-        Pages.Add(new DashboardViewModel(this));
-        Pages.Add(new LiveTrackingViewModel(this));
-        Pages.Add(new CalibrationViewModel(this));
-        Pages.Add(new DevicesViewModel(this));
-        Pages.Add(new EstimationViewModel(this));
-        Pages.Add(new CameraViewModel(this));
-        Pages.Add(new TrackersViewModel(this));
-        Pages.Add(new SteamVrViewModel(this));
-        Pages.Add(new SpatialViewModel(this));
-        Pages.Add(new VrchatViewModel(this));
-        Pages.Add(new DiscordViewModel(this));
-        Pages.Add(new MotionStudioViewModel(this));
-        Pages.Add(new ProfilesViewModel(this));
-        Pages.Add(new DiagnosticsViewModel(this));
-        Pages.Add(new ExtensionsViewModel(this));
-        Pages.Add(new SettingsViewModel(this));
-        Pages.Add(new AboutViewModel(this));
+        // Sidebar sections: what you do most first, advanced and app pages last.
+        void Section(string header, params PageViewModel[] pages)
+        {
+            pages[0].GroupHeader = header;
+            foreach (var p in pages) Pages.Add(p);
+        }
+        Section("TRACK", new DashboardViewModel(this), new LiveTrackingViewModel(this), new CalibrationViewModel(this), new ProfilesViewModel(this));
+        Section("INPUTS", new DevicesViewModel(this), new EstimationViewModel(this), new CameraViewModel(this), new TrackersViewModel(this));
+        Section("OUTPUTS", new VrchatViewModel(this), new SteamVrViewModel(this));
+        Section("EXTRAS", new SpatialViewModel(this), new DiscordViewModel(this), new MotionStudioViewModel(this), new ExtensionsViewModel(this));
+        Section("APP", new DiagnosticsViewModel(this), new SettingsViewModel(this), new AboutViewModel(this));
         SelectedPage = Pages[0];
 
         ShowOnboarding = !Settings.FirstRunCompleted || args.Contains("--onboarding");
@@ -109,13 +108,20 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public async Task StartEngineAsync()
     {
+        if (EngineStarting) return;
+        EngineStarting = true;
+        ModeLabel = "STARTING";
         EngineSummary = "Starting engine…";
-        if (await Engine.EnsureRunningAsync())
+        try
         {
-            await PushProfileAsync();
-            ShowToast("Engine running");
+            if (await Engine.EnsureRunningAsync())
+            {
+                await PushProfileAsync();
+                ShowToast("Engine running");
+            }
+            else ShowToast(Engine.LastError);
         }
-        else ShowToast(Engine.LastError);
+        finally { EngineStarting = false; }
     }
 
     [RelayCommand]
@@ -153,8 +159,12 @@ public partial class MainViewModel : ObservableObject
             }
             else
             {
-                ModeLabel = "OFFLINE";
-                EngineSummary = Engine.LastError.Length > 0 ? Engine.LastError : "Engine not running";
+                if (EngineStarting) { ModeLabel = "STARTING"; EngineSummary = "Starting engine…"; }
+                else
+                {
+                    ModeLabel = "OFFLINE";
+                    EngineSummary = Engine.LastError.Length > 0 ? Engine.LastError : "Engine not running";
+                }
             }
         }
         finally { _statusBusy = false; }

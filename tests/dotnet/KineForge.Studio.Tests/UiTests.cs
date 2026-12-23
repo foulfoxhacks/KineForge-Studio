@@ -63,8 +63,12 @@ public sealed class UiTests : IDisposable
         var w = new MainWindow { DataContext = vm, Width = 1320, Height = 840 };
         w.Show();
         if (WithEngine) await vm.InitializeAsync();
-        Assert.Equal(new[] { "Dashboard", "Live Tracking", "Calibration", "Devices", "Estimation", "Camera Tracking" }, vm.Pages.Take(6).Select(p => p.Title));
+        Assert.Equal(new[] { "Dashboard", "Live Tracking", "Calibration", "Profiles", "Devices", "Estimation" }, vm.Pages.Take(6).Select(p => p.Title));
         Assert.Equal(17, vm.Pages.Count);
+        // Sidebar sections, each starting at its first page.
+        Assert.Equal(new[] { "TRACK:Dashboard", "INPUTS:Devices", "OUTPUTS:VRChat OSC", "EXTRAS:Spatial", "APP:Diagnostics" },
+            vm.Pages.Where(p => p.GroupHeader != null).Select(p => $"{p.GroupHeader}:{p.Title}"));
+        Assert.True(vm.EngineOff);                           // not started: grey dot, not red
         foreach (var page in vm.Pages)
         {
             vm.SelectedPage = page;

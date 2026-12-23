@@ -7,10 +7,13 @@
     <Color x:Key="Bg2">#171C24</Color>
     <Color x:Key="Line">#242B35</Color>
     <Color x:Key="Text">#D9DFE7</Color>
-    <Color x:Key="Muted">#8592A3</Color>
+    <Color x:Key="Muted">#9AA6B6</Color>
     <Color x:Key="Accent">#8B5CF6</Color>
     <Color x:Key="Warn">#E0A040</Color>
     <Color x:Key="Bad">#E0605A</Color>
+    <Color x:Key="Good">#4ADE80</Color>
+    <Color x:Key="Off">#5B6573</Color>
+    <Color x:Key="AccentLight">#A78BFA</Color>
     <SolidColorBrush x:Key="Bg0Brush" Color="{StaticResource Bg0}" />
     <SolidColorBrush x:Key="Bg1Brush" Color="{StaticResource Bg1}" />
     <SolidColorBrush x:Key="Bg2Brush" Color="{StaticResource Bg2}" />
@@ -20,6 +23,9 @@
     <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource Accent}" />
     <SolidColorBrush x:Key="WarnBrush" Color="{StaticResource Warn}" />
     <SolidColorBrush x:Key="BadBrush" Color="{StaticResource Bad}" />
+    <SolidColorBrush x:Key="GoodBrush" Color="{StaticResource Good}" />
+    <SolidColorBrush x:Key="OffBrush" Color="{StaticResource Off}" />
+    <SolidColorBrush x:Key="AccentLightBrush" Color="{StaticResource AccentLight}" />
     <Color x:Key="SystemAccentColor">#8B5CF6</Color>
     <Color x:Key="SystemAccentColorDark1">#6D3FE0</Color>
     <Color x:Key="SystemAccentColorLight1">#A78BFA</Color>
@@ -83,16 +89,54 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="0" />
   </Style>
+  <!-- The item itself stays transparent so a section label above a row is never highlighted;
+       the row (Border.navrow) carries the hover and selected colours. -->
   <Style Selector="ListBox.nav ListBoxItem">
-    <Setter Property="Padding" Value="14,7" />
-    <Setter Property="Margin" Value="6,1" />
-    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="6,0" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
-    <Setter Property="Background" Value="#241B38" />
+    <Setter Property="Background" Value="Transparent" />
   </Style>
   <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.nav Border.navrow">
+    <Setter Property="Padding" Value="14,5" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:pointerover Border.navrow">
     <Setter Property="Background" Value="#161D24" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected Border.navrow">
+    <Setter Property="Background" Value="#241B38" />
+  </Style>
+  <Style Selector="ListBox.nav Path.navicon">
+    <Setter Property="Stroke" Value="{StaticResource MutedBrush}" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected Path.navicon">
+    <Setter Property="Stroke" Value="{StaticResource AccentLightBrush}" />
+  </Style>
+  <Style Selector="TextBlock.navgroup">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.2" />
+    <Setter Property="Foreground" Value="{StaticResource OffBrush}" />
+    <Setter Property="Margin" Value="14,9,0,2" />
+  </Style>
+
+  <!-- A banner that says why something is unavailable and how to fix it. -->
+  <Style Selector="Border.notice">
+    <Setter Property="Background" Value="#2A2214" />
+    <Setter Property="BorderBrush" Value="#5C4520" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="14,10" />
   </Style>
 
   <Style Selector="Button">
@@ -107,6 +151,10 @@
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="#A78BFA" />
     <Setter Property="Foreground" Value="#06100F" />
+  </Style>
+  <!-- Unavailable controls must look unavailable, not like ordinary buttons. -->
+  <Style Selector="Button:disabled, ToggleButton:disabled">
+    <Setter Property="Opacity" Value="0.4" />
   </Style>
   <Style Selector="Button.danger">
     <Setter Property="Foreground" Value="{StaticResource BadBrush}" />

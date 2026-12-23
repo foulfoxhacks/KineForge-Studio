@@ -9,7 +9,7 @@
           <StackPanel Spacing="6">
             <TextBlock Classes="h2" Text="STATUS" />
             <TextBlock Text="{Binding State}" TextWrapping="Wrap" />
-            <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap"
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
                        Text="In VRChat: open the Action Menu → Options → OSC → Enabled. Then stand straight and use 'Calibrate FBT' in the quick menu. Trackers are sent in VRChat's coordinate system: position (x, y, -z), Euler angles in Unity ZXY order." />
           </StackPanel>
         </Border>

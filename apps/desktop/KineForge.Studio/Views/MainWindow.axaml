@@ -10,24 +10,27 @@
       <!-- Sidebar -->
       <Border Background="{StaticResource Bg1Brush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
         <DockPanel>
-          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="18,18,18,16">
-            <Image Source="avares://KineForge/Assets/kineforge-256.png" Width="30" Height="30" />
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="18,16,18,8">
+            <Image Source="avares://KineForge/Assets/kineforge-256.png" Width="34" Height="34" />
             <StackPanel>
-              <TextBlock Text="KineForge" FontWeight="SemiBold" FontSize="15" />
+              <TextBlock FontWeight="SemiBold" FontSize="16">
+                <Run Text="Kine" /><Run Text="Forge" Foreground="{StaticResource AccentLightBrush}" />
+              </TextBlock>
               <TextBlock Text="Studio" Classes="muted" FontSize="11" />
             </StackPanel>
           </StackPanel>
           <Border DockPanel.Dock="Bottom" Classes="inset" Margin="12">
             <StackPanel Spacing="6">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <Ellipse Width="8" Height="8" Fill="{StaticResource AccentBrush}" IsVisible="{Binding EngineOnline}" />
-                <Ellipse Width="8" Height="8" Fill="{StaticResource BadBrush}" IsVisible="{Binding !EngineOnline}" />
+                <Ellipse Width="8" Height="8" Fill="{StaticResource GoodBrush}" IsVisible="{Binding EngineOnline}" />
+                <Ellipse Width="8" Height="8" Fill="{StaticResource WarnBrush}" IsVisible="{Binding EngineStarting}" />
+                <Ellipse Width="8" Height="8" Fill="{StaticResource OffBrush}" IsVisible="{Binding EngineOff}" />
                 <TextBlock Text="{Binding ModeLabel}" FontWeight="SemiBold" FontSize="11" LetterSpacing="0.8" />
               </StackPanel>
               <TextBlock Text="{Binding EngineSummary}" Classes="muted" FontSize="11" />
               <TextBlock Text="{Binding ProfileName, StringFormat='Profile: {0}'}" Classes="muted" FontSize="11" />
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Content="Start engine" FontSize="11" Padding="8,3" Command="{Binding StartEngineCommand}" IsVisible="{Binding !EngineOnline}" />
+                <Button Content="Start engine" FontSize="11" Padding="8,3" Command="{Binding StartEngineCommand}" IsVisible="{Binding EngineOff}" />
                 <Button Content="Stop engine" FontSize="11" Padding="8,3" Command="{Binding StopEngineCommand}" IsVisible="{Binding EngineOnline}" />
               </StackPanel>
             </StackPanel>
@@ -35,11 +38,17 @@
           <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
             <ListBox.ItemTemplate>
               <DataTemplate>
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <Viewbox Width="17" Height="17">
-                    <Canvas Width="24" Height="24"><Path Data="{Binding Icon}" Stroke="{StaticResource MutedBrush}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" /></Canvas>
-                  </Viewbox>
-                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                <StackPanel>
+                  <TextBlock Classes="navgroup" Text="{Binding GroupHeader}"
+                             IsVisible="{Binding GroupHeader, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <Border Classes="navrow">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <Viewbox Width="17" Height="17">
+                        <Canvas Width="24" Height="24"><Path Classes="navicon" Data="{Binding Icon}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" /></Canvas>
+                      </Viewbox>
+                      <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
                 </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>

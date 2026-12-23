@@ -3,11 +3,21 @@
              x:Class="KineForge.Studio.Views.CalibrationView">
   <ScrollViewer>
     <StackPanel Margin="28,20" Spacing="12" MaxWidth="980" HorizontalAlignment="Left">
+      <Border Classes="notice" IsVisible="{Binding !HmdPresent}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}" Text="No headset detected" />
+            <TextBlock Classes="muted" FontSize="12" Text="Measuring height, floor, arm span, tracker offsets and camera alignment need your headset. Start SteamVR, then start live tracking. Entering your height works without it." />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="primary" Content="Start live tracking" VerticalAlignment="Center"
+                  Command="{Binding Main.SetModeCommand}" CommandParameter="live" />
+        </Grid>
+      </Border>
       <Border Classes="card">
         <StackPanel Spacing="6">
           <TextBlock Classes="h2" Text="CURRENT BODY" />
           <TextBlock Text="{Binding BodySummary}" TextWrapping="Wrap" />
-          <TextBlock Classes="muted" FontSize="11" Text="Proportions are derived from height using standard anthropometric ratios. KineForge never guesses your height: it is either entered by you, measured from the headset, or clearly marked as the 1.70 m reference." />
+          <TextBlock Classes="muted" FontSize="12" Text="Proportions are derived from height using standard anthropometric ratios. KineForge never guesses your height: it is either entered by you, measured from the headset, or clearly marked as the 1.70 m reference." />
         </StackPanel>
       </Border>
       <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
@@ -19,14 +29,14 @@
               <TextBlock Classes="label" Text="cm" />
               <Button Classes="primary" Content="Set height" Command="{Binding SetHeightCommand}" />
             </StackPanel>
-            <TextBlock Classes="muted" FontSize="11" Text="Or measure it: stand straight, look ahead, and keep still for 1.5 s. Needs the headset to be tracked." />
+            <TextBlock Classes="muted" FontSize="12" Text="Or measure it: stand straight, look ahead, and keep still for 1.5 s. Needs the headset to be tracked." />
             <Button Content="Measure standing height" Command="{Binding StandingCommand}" IsEnabled="{Binding HmdPresent}" />
           </StackPanel>
         </Border>
-        <Border Classes="card">
+        <Border Grid.Column="1" Classes="card">
           <StackPanel Spacing="10">
             <TextBlock Classes="h2" Text="FLOOR &amp; ARMS" />
-            <TextBlock Classes="muted" FontSize="11" Text="Floor: rest one controller on the floor, then press the button. Arm span: hold both arms straight out to the sides (T-pose)." />
+            <TextBlock Classes="muted" FontSize="12" Text="Floor: rest one controller on the floor, then press the button. Arm span: hold both arms straight out to the sides (T-pose)." />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="Calibrate floor" Command="{Binding FloorCommand}" IsEnabled="{Binding ControllersPresent}" />
               <Button Content="Calibrate arm span" Command="{Binding ArmSpanCommand}" IsEnabled="{Binding ControllersPresent}" />
@@ -38,17 +48,17 @@
         <Border Classes="card">
           <StackPanel Spacing="10">
             <TextBlock Classes="h2" Text="TRACKER OFFSETS" />
-            <TextBlock Classes="muted" FontSize="11" Text="Stand in a neutral pose with your trackers on. Records where each assigned tracker sits relative to its joint." />
+            <TextBlock Classes="muted" FontSize="12" Text="Stand in a neutral pose with your trackers on. Records where each assigned tracker sits relative to its joint." />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="Record offsets" Command="{Binding TrackerOffsetsCommand}" IsEnabled="{Binding HmdPresent}" />
               <Button Classes="danger" Content="Clear offsets" Command="{Binding ClearTrackerOffsetsCommand}" />
             </StackPanel>
           </StackPanel>
         </Border>
-        <Border Classes="card">
+        <Border Grid.Column="1" Classes="card">
           <StackPanel Spacing="10">
             <TextBlock Classes="h2" Text="CAMERA ALIGNMENT" />
-            <TextBlock Classes="muted" FontSize="11" Text="Quick: face the camera and press Align facing. Precise: wave both controllers around your body for 8 s while the camera sees you (fits camera space to SteamVR space)." />
+            <TextBlock Classes="muted" FontSize="12" Text="Quick: face the camera and press Align facing. Precise: wave both controllers around your body for 8 s while the camera sees you (fits camera space to SteamVR space)." />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="Align facing" Command="{Binding CameraFacingCommand}" IsEnabled="{Binding HmdPresent}" />
               <Button Content="Precise alignment" Command="{Binding CameraPreciseCommand}" IsEnabled="{Binding ControllersPresent}" />
@@ -64,7 +74,6 @@
             <Button Content="Cancel" Padding="8,2" Command="{Binding CancelCommand}" IsVisible="{Binding Busy}" />
           </StackPanel>
           <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
-          <TextBlock Classes="muted" FontSize="11" IsVisible="{Binding !HmdPresent}" Text="Headset-based calibrations are disabled because no headset pose is available. Start SteamVR and switch to Live tracking." />
         </StackPanel>
       </Border>
       <Border Classes="card">

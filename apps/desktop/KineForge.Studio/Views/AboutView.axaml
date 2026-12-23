@@ -9,7 +9,7 @@
           <StackPanel Spacing="4" VerticalAlignment="Center">
             <TextBlock Text="Build your movement. Connect your world." />
             <TextBlock Classes="muted" Text="{Binding Version}" />
-            <TextBlock Classes="muted" FontSize="11" Text="{Binding Runtime}" />
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding Runtime}" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -33,7 +33,7 @@
           </StackPanel>
         </StackPanel>
       </Border>
-      <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="Not affiliated with VRChat Inc., Valve Corporation, Discord Inc. or Google. Full body estimation infers untracked joints; it cannot reproduce motion that no sensor observed." />
+      <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Not affiliated with VRChat Inc., Valve Corporation, Discord Inc. or Google. Full body estimation infers untracked joints; it cannot reproduce motion that no sensor observed." />
     </StackPanel>
   </ScrollViewer>
 </UserControl>
