@@ -1,0 +1,39 @@
+{
+  "name": "KineForge",
+  "id": "dev.kineforge.vpm",
+  "author": "KineForge contributors",
+  "url": "https://foulfoxhacks.github.io/KineForge-Studio/vpm/index.json",
+  "packages": {
+    "dev.kineforge.creator-suite": {
+      "versions": {
+        "0.3.0": {
+          "name": "dev.kineforge.creator-suite",
+          "displayName": "KineForge Creator Suite",
+          "version": "0.3.0",
+          "unity": "2022.3",
+          "description": "Avatar compatibility analysis, tracking preparation, non-destructive optimization proposals and KineForge Avatar Profile export for full-body tracking. Editor only; uses the VRChat Avatars SDK when it is installed and works without it.",
+          "keywords": [
+            "kineforge",
+            "full body tracking",
+            "fbt",
+            "avatar",
+            "vrchat",
+            "humanoid"
+          ],
+          "author": {
+            "name": "KineForge contributors",
+            "url": "https://github.com/foulfoxhacks/KineForge-Studio"
+          },
+          "license": "Apache-2.0",
+          "documentationUrl": "https://github.com/foulfoxhacks/KineForge-Studio/blob/main/docs/creator-suite.md",
+          "changelogUrl": "https://github.com/foulfoxhacks/KineForge-Studio/blob/main/unity/dev.kineforge.creator-suite/CHANGELOG.md",
+          "vpmDependencies": {},
+          "legacyFolders": {},
+          "legacyFiles": {},
+          "url": "https://foulfoxhacks.github.io/KineForge-Studio/vpm/dev.kineforge.creator-suite-0.3.0.zip",
+          "zipSHA256": "cb36c479802bb75a3e09eb9d113ed61ee511f80ff1eb318bb6cb02a27dac16b1"
+        }
+      }
+    }
+  }
+}

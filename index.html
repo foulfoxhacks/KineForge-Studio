@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KineForge VPM Listing</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #0E1318; color: #E6EBF1; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 24px; }
+  h1 { font-size: 34px; margin: 0 0 4px; letter-spacing: -0.5px; }
+  h1 span { color: #A78BFA; }
+  .sub { color: #9AA6B6; margin: 0 0 32px; }
+  .card { background: #151C23; border: 1px solid #222C36; border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; }
+  h2 { font-size: 18px; margin: 0 0 6px; }
+  .muted { color: #9AA6B6; font-size: 14px; }
+  .btn { display: inline-block; background: #7C3AED; color: #fff; text-decoration: none; font-weight: 600; padding: 11px 20px; border-radius: 8px; margin: 10px 10px 0 0; }
+  .btn.alt { background: transparent; border: 1px solid #3A4654; color: #E6EBF1; }
+  .btn:hover { filter: brightness(1.12); }
+  code { background: #0B0F13; border: 1px solid #222C36; border-radius: 6px; padding: 8px 10px; display: block; overflow-x: auto; font-size: 13px; margin-top: 10px; user-select: all; }
+  .tag { display: inline-block; font-size: 12px; color: #A78BFA; border: 1px solid #3B2D5C; border-radius: 999px; padding: 1px 9px; margin-left: 6px; vertical-align: middle; }
+  footer { color: #5B6573; font-size: 13px; margin-top: 36px; }
+  footer a { color: #9AA6B6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kine<span>Forge</span> VPM</h1>
+  <p class="sub">VRChat Creator Companion listing for KineForge Unity packages.</p>
+
+  <div class="card">
+    <h2>Add the listing</h2>
+    <p class="muted">Opens the Creator Companion (or ALCOM) and adds this repository.</p>
+    <a class="btn" href="vcc://vpm/addRepo?url=https%3A%2F%2Ffoulfoxhacks.github.io%2FKineForge-Studio%2Fvpm%2Findex.json">Add to VCC</a>
+    <a class="btn alt" href="vpm/index.json">View index.json</a>
+    <p class="muted" style="margin-top:16px">Or add it by URL in VCC &rarr; Settings &rarr; Packages &rarr; Add Repository:</p>
+    <code>https://foulfoxhacks.github.io/KineForge-Studio/vpm/index.json</code>
+    <p class="muted" style="margin-top:14px">vrc-get:</p>
+    <code>vrc-get repo add https://foulfoxhacks.github.io/KineForge-Studio/vpm/index.json</code>
+  </div>
+
+  <div class="card">
+    <h2>KineForge Creator Suite <span class="tag">0.3.0</span></h2>
+    <p class="muted">Avatar compatibility analysis, tracking preparation, non-destructive optimization proposals and KineForge Avatar Profile export for full-body tracking. Editor only; Unity 2022.3. Works with or without the VRChat Avatars SDK.</p>
+    <a class="btn alt" href="vpm/dev.kineforge.creator-suite-0.3.0.zip">Download zip</a>
+    <a class="btn alt" href="https://github.com/foulfoxhacks/KineForge-Studio/blob/main/docs/creator-suite.md">Documentation</a>
+  </div>
+
+  <footer>
+    <a href="https://github.com/foulfoxhacks/KineForge-Studio">KineForge on GitHub</a> · Apache-2.0
+  </footer>
+</main>
+</body>
+</html>
