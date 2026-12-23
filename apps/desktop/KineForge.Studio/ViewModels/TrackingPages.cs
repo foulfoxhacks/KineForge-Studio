@@ -39,22 +39,70 @@ internal static class St
 }
 
 // ======================================================================== Dashboard
+/// <summary>How ready one part of the setup is. Drives the dot colour on the dashboard.</summary>
+public enum Readiness { Off, Good, Warn, Bad }
+
+/// <summary>One line of the dashboard checklist: a coloured dot, what it is, its state, and a page that fixes it.</summary>
+public sealed partial class CheckRow : ObservableObject
+{
+    private static readonly Avalonia.Media.IBrush GoodB = Avalonia.Media.Brush.Parse("#4ADE80");
+    private static readonly Avalonia.Media.IBrush WarnB = Avalonia.Media.Brush.Parse("#E0A040");
+    private static readonly Avalonia.Media.IBrush BadB = Avalonia.Media.Brush.Parse("#E0605A");
+    private static readonly Avalonia.Media.IBrush OffB = Avalonia.Media.Brush.Parse("#5B6573");
+    public CheckRow(string title, string page, string action) { Title = title; Page = page; ActionLabel = action; }
+    public string Title { get; }
+    /// <summary>Title of the page that sets this up.</summary>
+    public string Page { get; }
+    public string ActionLabel { get; }
+    [ObservableProperty] private string _detail = "Waiting for the engine";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Dot))] private Readiness _state;
+    public Avalonia.Media.IBrush Dot => State switch { Readiness.Good => GoodB, Readiness.Warn => WarnB, Readiness.Bad => BadB, _ => OffB };
+    public void Set(Readiness state, string detail) { State = state; Detail = detail; }
+    /// <summary>Opens <see cref="Page"/>; set by the dashboard.</summary>
+    public Action<string>? Navigate { get; set; }
+    [RelayCommand] private void Open() => Navigate?.Invoke(Page);
+}
+
 public sealed partial class DashboardViewModel : PageViewModel
 {
-    public DashboardViewModel(MainViewModel m) : base(m, "Dashboard", Icons.Dashboard, "Engine health and tracking at a glance") { }
+    public DashboardViewModel(MainViewModel m) : base(m, "Dashboard", Icons.Dashboard, "Engine health and tracking at a glance")
+    {
+        Checks = new() { Headset, Body, Vrchat, SteamVr, Camera, Discord };
+        foreach (var c in Checks) c.Navigate = Open;
+        m.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainViewModel.EngineOnline) or nameof(MainViewModel.EngineStarting)) UpdateHero();
+        };
+        UpdateHero();
+    }
 
-    [ObservableProperty] private string _mode = "Offline";
+    // --- Hero: the one thing to know and the one thing to do next.
+    [ObservableProperty] private string _heroTitle = "";
+    [ObservableProperty] private string _heroText = "";
+    [ObservableProperty] private Avalonia.Media.IBrush _heroBrush = Avalonia.Media.Brush.Parse("#5B6573");
+    [ObservableProperty] private bool _canStartLive;
+    [ObservableProperty] private bool _canDemo;
+    [ObservableProperty] private bool _canStop;
+    [ObservableProperty] private bool _engineUp;
+    private string _mode = "";
+
+    // --- Numbers, shown once the engine is up.
     [ObservableProperty] private string _rate = "—";
-    [ObservableProperty] private string _estimate = "—";
     [ObservableProperty] private string _pose = "—";
-    [ObservableProperty] private string _hmd = "—";
-    [ObservableProperty] private string _vrchat = "—";
-    [ObservableProperty] private string _steamVr = "—";
-    [ObservableProperty] private string _camera = "—";
-    [ObservableProperty] private string _discord = "—";
+    [ObservableProperty] private string _bodyHeight = "—";
+    [ObservableProperty] private string _estimate = "—";
     [ObservableProperty] private string _resources = "—";
-    [ObservableProperty] private string _body = "—";
     [ObservableProperty] private bool _simulated;
+
+    // --- Checklist.
+    public CheckRow Headset { get; } = new("Headset (SteamVR)", "SteamVR", "SteamVR");
+    public CheckRow Body { get; } = new("Body size", "Calibration", "Calibrate");
+    public CheckRow Vrchat { get; } = new("VRChat OSC", "VRChat OSC", "Set up");
+    public CheckRow SteamVr { get; } = new("SteamVR trackers", "SteamVR", "Set up");
+    public CheckRow Camera { get; } = new("Camera tracking", "Camera Tracking", "Open");
+    public CheckRow Discord { get; } = new("Discord presence", "Discord", "Open");
+    public ObservableCollection<CheckRow> Checks { get; }
+
     public ObservableCollection<string> Issues { get; } = new();
     public ObservableCollection<string> Errors { get; } = new();
     public event Action<PoseSnapshot>? PoseArrived;
@@ -63,41 +111,118 @@ public sealed partial class DashboardViewModel : PageViewModel
 
     public override void OnPose(PoseSnapshot snap) => PoseArrived?.Invoke(snap);
 
+    [RelayCommand] private Task StartLive() => SetModeAsync("live");
+    [RelayCommand] private Task Demo() => SetModeAsync("simulation");
+    [RelayCommand] private Task Stop() => Main.SetModeAsync("stopped");
+    private void Open(string page)
+    {
+        var p = Main.Pages.FirstOrDefault(x => x.Title == page);
+        if (p != null) Main.SelectedPage = p;
+    }
+
+    private async Task SetModeAsync(string mode)
+    {
+        if (!Main.EngineOnline) await Main.StartEngineAsync();
+        await Main.SetModeAsync(mode);
+    }
+
+    private void UpdateHero()
+    {
+        EngineUp = Main.EngineOnline;
+        Avalonia.Media.IBrush B(string c) => Avalonia.Media.Brush.Parse(c);
+        if (Main.EngineStarting)
+        {
+            (HeroTitle, HeroText, HeroBrush) = ("Starting the engine…", "This takes a few seconds.", B("#E0A040"));
+            CanStartLive = CanDemo = CanStop = false;
+            return;
+        }
+        if (!Main.EngineOnline)
+        {
+            (HeroTitle, HeroText, HeroBrush) = ("Ready when you are",
+                "Start live tracking to drive your avatar from your headset and controllers, or try the demo to see KineForge without VR.", B("#8B5CF6"));
+            CanStartLive = CanDemo = true; CanStop = false;
+            foreach (var c in Checks) c.Set(Readiness.Off, "Checked once the engine runs");
+            Rate = Pose = BodyHeight = Estimate = Resources = "—";
+            Simulated = false;
+            Issues.Clear(); Errors.Clear();
+            return;
+        }
+        switch (_mode)
+        {
+            case "live":
+                (HeroTitle, HeroText, HeroBrush) = ("Live tracking", "Your headset and controllers are driving the skeleton.", B("#4ADE80"));
+                break;
+            case "simulation":
+                (HeroTitle, HeroText, HeroBrush) = ("Demo running", "This motion is generated. Nothing comes from your body, and nothing is sent to SteamVR.", B("#E0A040"));
+                break;
+            case "replay":
+                (HeroTitle, HeroText, HeroBrush) = ("Replaying a recording", "The skeleton follows a saved recording.", B("#E0A040"));
+                break;
+            default:
+                (HeroTitle, HeroText, HeroBrush) = ("Engine running, not tracking", "Start live tracking when your headset is on.", B("#8B5CF6"));
+                break;
+        }
+        bool tracking = _mode is "live" or "simulation" or "replay";
+        CanStartLive = _mode != "live";
+        CanDemo = !tracking;
+        CanStop = tracking;
+    }
+
     public override void OnStatus(JsonObject s)
     {
-        string mode = St.S(s, "mode");
+        _mode = St.S(s, "mode");
         Simulated = St.B(s, "simulated");
-        Mode = mode switch { "live" => "Live tracking", "simulation" => "Simulation (demo data)", "replay" => "Replaying recording", _ => "Stopped" };
-        Rate = $"{St.D(s, "stats.loopHz"):0.0} / {St.D(s, "stats.targetHz"):0} Hz";
-        Estimate = $"{St.D(s, "stats.estimateMsAvg"):0.000} ms avg · {St.D(s, "stats.estimateMsMax"):0.00} max";
-        Pose = $"{St.S(s, "pose")} ({St.D(s, "poseConfidence") * 100:0}%)";
-        Hmd = !St.B(s, "openvr.runtimeInstalled") ? "SteamVR not installed"
-            : !St.B(s, "openvr.connected") ? "SteamVR not running"
-            : St.B(s, "openvr.hmdPresent") ? "Headset tracking" : "No headset pose";
-        Vrchat = St.B(s, "outputs.vrchatOsc.enabled")
-            ? $"{St.D(s, "outputs.vrchatOsc.packetsPerSecond"):0} msg/s → {St.S(s, "outputs.vrchatOsc.target")}" + (St.D(s, "outputs.vrchatOsc.errors") > 0 ? $" · {St.D(s, "outputs.vrchatOsc.errors")} send errors" : "")
-            : "Disabled";
+        Rate = $"{St.D(s, "stats.loopHz"):0} Hz";
+        Pose = St.S(s, "pose") is { Length: > 0 } p ? $"{char.ToUpperInvariant(p[0])}{p[1..]} · {St.D(s, "poseConfidence") * 100:0}%" : "—";
+        Estimate = $"Estimation {St.D(s, "stats.estimateMsAvg"):0.000} ms avg · {St.D(s, "stats.estimateMsMax"):0.00} ms max";
+        double? gpu = Main.Gpu.Sample();
+        Resources = $"Engine CPU {St.D(s, "stats.cpuPercent"):0.0}% · {St.D(s, "stats.memoryMb"):0} MB" + (gpu != null ? $" · GPU {gpu:0}%" : "");
+        UpdateHero();
+
+        // Headset
+        if (!St.B(s, "openvr.runtimeInstalled")) Headset.Set(Readiness.Bad, "SteamVR is not installed");
+        else if (!St.B(s, "openvr.connected")) Headset.Set(Readiness.Off, "SteamVR is not running");
+        else if (St.B(s, "openvr.hmdPresent")) Headset.Set(Readiness.Good, "Headset tracked");
+        else Headset.Set(Readiness.Warn, "SteamVR is running, but there is no headset pose");
+
+        // Body
+        int hs = (int)St.D(s, "heightSource");
+        BodyHeight = $"{St.D(s, "height"):0.00} m";
+        Body.Set(hs == 0 ? Readiness.Warn : Readiness.Good,
+            hs switch { 1 => $"{St.D(s, "height"):0.00} m, entered by you", 2 => $"{St.D(s, "height"):0.00} m, measured", _ => "Using the 1.70 m reference: set your height" });
+
+        // VRChat
+        if (!St.B(s, "outputs.vrchatOsc.enabled")) Vrchat.Set(Readiness.Off, "Off");
+        else if (St.D(s, "outputs.vrchatOsc.errors") > 0) Vrchat.Set(Readiness.Warn, $"{St.D(s, "outputs.vrchatOsc.errors")} send errors → {St.S(s, "outputs.vrchatOsc.target")}");
+        else if (St.D(s, "outputs.vrchatOsc.packetsPerSecond") > 0) Vrchat.Set(Readiness.Good, $"Sending {St.D(s, "outputs.vrchatOsc.packetsPerSecond"):0} msg/s → {St.S(s, "outputs.vrchatOsc.target")}");
+        else Vrchat.Set(Readiness.Good, $"On → {St.S(s, "outputs.vrchatOsc.target")} (sends while tracking)");
+
+        // SteamVR driver
         uint hb = (uint)St.D(s, "outputs.steamvr.driverHeartbeat");
         _hbTicks = hb != _lastDriverHb ? 0 : _hbTicks + 1;
         _lastDriverHb = hb;
         bool driverAlive = hb != 0 && _hbTicks < 4;
-        SteamVr = !St.B(s, "outputs.steamvr.enabled") ? "Disabled"
-            : driverAlive ? $"Driver connected · {St.D(s, "outputs.steamvr.driverTrackers")} trackers" : "Enabled · driver not loaded";
-        Camera = St.B(s, "camera.fresh") ? $"{St.D(s, "camera.fps"):0} fps · {St.D(s, "camera.inferenceMs"):0} ms" + (St.B(s, "camera.personDetected") ? " · person" : " · no person")
-            : Main.Camera.Running ? Main.Camera.Status : "Not running";
+        if (!St.B(s, "outputs.steamvr.enabled")) SteamVr.Set(Readiness.Off, "Off (not needed for VRChat OSC)");
+        else if (driverAlive) SteamVr.Set(Readiness.Good, $"Driver connected · {St.D(s, "outputs.steamvr.driverTrackers")} trackers");
+        else SteamVr.Set(Readiness.Warn, "On, but the driver is not loaded");
+
+        // Camera
+        if (St.B(s, "camera.fresh"))
+            Camera.Set(St.B(s, "camera.personDetected") ? Readiness.Good : Readiness.Warn,
+                $"{St.D(s, "camera.fps"):0} fps · {St.D(s, "camera.inferenceMs"):0} ms · " + (St.B(s, "camera.personDetected") ? "you are in view" : "no one in view"));
+        else Camera.Set(Readiness.Off, Main.Camera.Running ? Main.Camera.Status : "Off");
+
+        // Discord
         var ds = DiscordHostService.ReadStatus();
-        Discord = !Main.Settings.DiscordEnabled ? "Disabled" : ds == null ? "Starting…" : St.S(ds, "state") + (St.S(ds, "error").Length > 0 ? " · " + St.S(ds, "error") : "");
-        double? gpu = Main.Gpu.Sample();
-        Resources = $"Engine CPU {St.D(s, "stats.cpuPercent"):0.0}% · {St.D(s, "stats.memoryMb"):0} MB" + (gpu != null ? $" · GPU {gpu:0}%" : "");
-        int hs = (int)St.D(s, "heightSource");
-        Body = $"{St.D(s, "height"):0.00} m · " + (hs switch { 1 => "entered by you", 2 => "measured", _ => "reference (not calibrated)" });
+        if (!Main.Settings.DiscordEnabled) Discord.Set(Readiness.Off, "Off");
+        else if (ds == null) Discord.Set(Readiness.Warn, "Starting…");
+        else Discord.Set(St.S(ds, "error").Length > 0 ? Readiness.Warn : Readiness.Good,
+            St.S(ds, "state") + (St.S(ds, "error").Length > 0 ? " · " + St.S(ds, "error") : ""));
 
         Issues.Clear();
-        if (Simulated) Issues.Add("Simulation mode: the skeleton is generated demo data and is never sent to SteamVR.");
-        if (mode == "live" && !St.B(s, "openvr.hmdPresent")) Issues.Add("Live mode needs SteamVR with a tracked headset. Start SteamVR, or use Simulation to try the app.");
-        if (hs == 0) Issues.Add("Body proportions use a 1.70 m reference. Set your height or run standing calibration on the Calibration page.");
+        if (_mode == "live" && !St.B(s, "openvr.hmdPresent")) Issues.Add("Live mode needs SteamVR with a tracked headset. Start SteamVR, or try the demo.");
         if (St.B(s, "outputs.steamvr.enabled") && !driverAlive) Issues.Add("SteamVR output is on but the driver is not loaded. Register it on the SteamVR page and restart SteamVR.");
-        if (St.D(s, "stats.loopHz") > 0 && St.D(s, "stats.loopHz") < St.D(s, "stats.targetHz") * 0.85) Issues.Add("Engine loop is running below its target rate.");
+        if (St.D(s, "stats.loopHz") > 0 && St.D(s, "stats.loopHz") < St.D(s, "stats.targetHz") * 0.85) Issues.Add("The engine is running below its target rate.");
         Errors.Clear();
         foreach (var e in s["errors"]?.AsArray() ?? new JsonArray()) Errors.Add(e?.ToString() ?? "");
     }

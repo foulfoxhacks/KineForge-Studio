@@ -168,4 +168,48 @@ public sealed class UiTests : IDisposable
         vm.Shutdown();
         return true;
     }, CancellationToken.None);
+
+    /// <summary>The dashboard turns an engine status into a headline, the right buttons and coloured checks.</summary>
+    [Fact]
+    public Task DashboardShowsEngineState() => Session.Dispatch(async () =>
+    {
+        new AppSettings { FirstRunCompleted = true, AutoStartEngine = false }.Save(AppPaths.SettingsFile);
+        var vm = new MainViewModel(Array.Empty<string>());
+        var w = new MainWindow { DataContext = vm, Width = 1320, Height = 840 };
+        w.Show();
+        var dash = vm.Pages.OfType<DashboardViewModel>().Single();
+        Assert.Equal("Ready when you are", dash.HeroTitle);
+        Assert.True(dash.CanStartLive && dash.CanDemo && !dash.CanStop);
+        Assert.All(dash.Checks, c => Assert.Equal(Readiness.Off, c.State));
+
+        vm.EngineOnline = true;
+        dash.OnStatus(System.Text.Json.Nodes.JsonNode.Parse("""
+            { "mode": "simulation", "simulated": true, "pose": "standing", "poseConfidence": 0.93, "height": 1.7, "heightSource": 0,
+              "stats": { "loopHz": 90, "targetHz": 90, "estimateMsAvg": 0.009, "estimateMsMax": 0.04, "cpuPercent": 1.2, "memoryMb": 48 },
+              "openvr": { "runtimeInstalled": true, "connected": true, "hmdPresent": false },
+              "outputs": { "vrchatOsc": { "enabled": true, "packetsPerSecond": 540, "target": "127.0.0.1:9000", "errors": 0 },
+                           "steamvr": { "enabled": false } },
+              "camera": { "fresh": false } }
+            """)!.AsObject());
+        Assert.Equal("Demo running", dash.HeroTitle);
+        Assert.True(dash.CanStop && !dash.CanDemo && dash.CanStartLive);
+        Assert.Equal("90 Hz", dash.Rate);
+        Assert.Equal(Readiness.Warn, dash.Headset.State);    // SteamVR running, no headset pose
+        Assert.Equal(Readiness.Warn, dash.Body.State);       // 1.70 m reference
+        Assert.Equal(Readiness.Good, dash.Vrchat.State);
+        Assert.Equal(Readiness.Off, dash.SteamVr.State);
+
+        dash.Body.OpenCommand.Execute(null);
+        Assert.Equal("Calibration", vm.SelectedPage!.Title);
+        vm.SelectedPage = dash;
+        await Settle(vm);
+        Shoot(w, "page-dashboard-demo");
+
+        vm.EngineOnline = false;
+        Assert.Equal("Ready when you are", dash.HeroTitle);
+        Assert.Equal(Readiness.Off, dash.Headset.State);
+        w.Close();
+        vm.Shutdown();
+        return true;
+    }, CancellationToken.None);
 }

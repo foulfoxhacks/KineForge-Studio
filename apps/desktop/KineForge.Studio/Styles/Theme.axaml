@@ -156,6 +156,21 @@
   <Style Selector="Button:disabled, ToggleButton:disabled">
     <Setter Property="Opacity" Value="0.4" />
   </Style>
+  <Style Selector="Button.hero">
+    <Setter Property="Padding" Value="18,9" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <!-- Quiet text button, used for "Open" and "Set up" actions in lists. -->
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource AccentLightBrush}" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#241B38" />
+    <Setter Property="Foreground" Value="{StaticResource AccentLightBrush}" />
+  </Style>
   <Style Selector="Button.danger">
     <Setter Property="Foreground" Value="{StaticResource BadBrush}" />
   </Style>
