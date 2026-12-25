@@ -3,8 +3,8 @@
 Code: `apps/shared/KineForge.Notifications` (`NotificationHub`, implements `INotificationHub`).
 Tests: `tests/dotnet/KineForge.Notifications.Tests`.
 
-Status: implemented and unit tested. Not yet wired into the Spatial host and not tested in a
-headset. Nothing is drawn by this module; the host renders what the `Show` event hands it.
+Status: implemented and unit tested. The Spatial host runs the hub (`SpatialServices.Hub`) and draws
+its toasts; the toasts have not been tested in a headset. Nothing is drawn by this module; the host renders what the `Show` event hands it.
 
 ## What a source can send
 

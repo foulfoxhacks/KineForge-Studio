@@ -3,8 +3,10 @@
 Code: `apps/shared/KineForge.Notifications/Api` (`LocalApiServer`, implements `IApiRegistry`).
 Tests: `tests/dotnet/KineForge.Notifications.Tests/LocalApiTests.cs`.
 
-Status: implemented and tested with a real WebSocket client on loopback. Not yet wired into the
-Spatial host or its settings UI (pairing approval and client list need UI).
+Status: implemented and tested with a real WebSocket client on loopback. The Spatial host starts it
+when the user turns it on (`SpatialServices.SetApiAsync`); Studio's **Spatial** page shows pending
+pairings (Approve / Deny) and paired clients (Revoke) through the Spatial control pipe
+(`api.status`, `api.approve`, `api.deny`, `api.revoke`).
 
 ## Transport
 

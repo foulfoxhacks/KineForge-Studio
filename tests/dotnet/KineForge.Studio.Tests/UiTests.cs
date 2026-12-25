@@ -73,9 +73,10 @@ public sealed class UiTests : IDisposable
         {
             vm.SelectedPage = page;
             if (page is LiveTrackingViewModel live) { live.ShowEstimate = live.ShowContacts = live.ShowFused = true; live.SelectedJoint = 4; }
-            if (WithEngine && page is MotionStudioViewModel ms)
+            // KF_UI_RECORDINGS: a folder of two recordings to open and compare (optional).
+            if (WithEngine && page is MotionStudioViewModel ms && Environment.GetEnvironmentVariable("KF_UI_RECORDINGS") is { Length: > 0 } recordings)
             {
-                foreach (var f in Directory.GetFiles(Environment.GetEnvironmentVariable("KF_UI_RECORDINGS")!)) File.Copy(f, Path.Combine(AppPaths.Recordings, Path.GetFileName(f)));
+                foreach (var f in Directory.GetFiles(recordings)) File.Copy(f, Path.Combine(AppPaths.Recordings, Path.GetFileName(f)));
                 ms.RefreshCommand.Execute(null);
                 await ms.OpenCommand.ExecuteAsync(null);
                 ms.CompareWith = ms.Recordings.Last();

@@ -10,6 +10,7 @@ latency, the source of every joint and a list of tracking losses and recoveries.
 | "Windows protected your PC" | The installer is not code-signed yet. Check the SHA-256 against `checksums.txt`, then **More info → Run anyway**. |
 | Nothing happens when starting KineForge | Only one instance runs at a time. A window may already be open or minimized: check the taskbar. |
 | "KineForge.Engine.exe not found" or the engine keeps stopping | Reinstall. Antivirus software sometimes quarantines `KineForge.Engine.exe`; restore it and add an exception. Logs are in `logs\` in the data folder. |
+| KineForge closed unexpectedly | Studio, Spatial, Presence and Browser write `<app>-crash-<time>.log` to `logs\` in the data folder (the newest 20 are kept). It contains the error and version numbers only. Attach it, or a diagnostics report, to an issue. |
 | The setup guide shows every time | Finish it or press **Skip setup**. It can be opened again from Settings. |
 
 ## Headset and SteamVR

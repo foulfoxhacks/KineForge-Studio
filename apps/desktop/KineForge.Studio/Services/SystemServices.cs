@@ -103,7 +103,14 @@ public sealed class GpuMonitor
     }
     public bool Available => _cat != null;
 
-    /// <summary>Returns the busiest engine type's utilisation in percent, or null when unavailable.</summary>
+    private Dictionary<string, CounterSample> _previous = new();
+    private readonly object _gate = new();
+
+    /// <summary>
+    /// Returns the busiest engine type's utilisation in percent since the previous call, or null when
+    /// unavailable or on the first call. "Utilization Percentage" is a timer counter: its raw value is
+    /// accumulated busy time, so a percentage needs two samples.
+    /// </summary>
     public double? Sample()
     {
         if (_cat == null) return null;
@@ -111,15 +118,26 @@ public sealed class GpuMonitor
         {
             var data = _cat.ReadCategory()["Utilization Percentage"];
             if (data == null) return null;
-            var byType = new Dictionary<string, double>();
-            foreach (InstanceData d in data.Values)
+            lock (_gate)
             {
-                int i = d.InstanceName.IndexOf("engtype_", StringComparison.Ordinal);
-                if (i < 0) continue;
-                string type = d.InstanceName[(i + 8)..];
-                byType[type] = byType.GetValueOrDefault(type) + d.RawValue;
+                var current = new Dictionary<string, CounterSample>();
+                var byType = new Dictionary<string, double>();
+                foreach (InstanceData d in data.Values)
+                {
+                    int i = d.InstanceName.IndexOf("engtype_", StringComparison.Ordinal);
+                    if (i < 0) continue;
+                    current[d.InstanceName] = d.Sample;
+                    if (!_previous.TryGetValue(d.InstanceName, out var before)) continue;
+                    float v = CounterSample.Calculate(before, d.Sample);
+                    if (!float.IsFinite(v) || v < 0) continue;
+                    string type = d.InstanceName[(i + 8)..];
+                    byType[type] = byType.GetValueOrDefault(type) + v;
+                }
+                bool first = _previous.Count == 0;
+                _previous = current;
+                if (first) return null;
+                return byType.Count == 0 ? 0 : Math.Clamp(byType.Values.Max(), 0, 100);
             }
-            return byType.Count == 0 ? 0 : Math.Min(100, byType.Values.Max());
         }
         catch { return null; }
     }

@@ -3,8 +3,8 @@
   Packages the KineForge Creator Suite: VPM zip + repository listing (for VCC / vrc-get / ALCOM)
   and a standalone .unitypackage. Output goes to dist\.
 .PARAMETER BaseUrl
-  Where the VPM zip will be downloadable from. The listing points there. Default: this
-  project's GitHub release for the current version.
+  Where the VPM zip will be downloadable from. The listing points there. Default: the vpm folder
+  of this project's GitHub Pages site (the gh-pages branch), next to index.json.
 .PARAMETER ListingUrl
   Where index.json itself will be hosted (written into the listing's "url").
 #>
@@ -16,7 +16,7 @@ $pkgDir = Join-Path $Root 'unity\dev.kineforge.creator-suite'
 $manifest = Get-Content (Join-Path $pkgDir 'package.json') -Raw | ConvertFrom-Json
 $version = Get-KfVersion
 if ($manifest.version -ne $version) { throw "package.json has version $($manifest.version), KineForge is $version" }
-if (-not $BaseUrl) { $BaseUrl = "https://github.com/foulfoxhacks/KineForge-Studio/releases/download/v$version" }
+if (-not $BaseUrl) { $BaseUrl = 'https://foulfoxhacks.github.io/KineForge-Studio/vpm' }
 if (-not $OutDir) { $OutDir = $Dist }
 $vpmDir = Join-Path $OutDir 'vpm'
 New-Item -ItemType Directory -Force $vpmDir | Out-Null

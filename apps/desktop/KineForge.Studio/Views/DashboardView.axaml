@@ -85,7 +85,7 @@
     <Border Grid.Column="1" Classes="card" Padding="0">
       <Grid>
         <c:SkeletonView x:Name="Skeleton" ShowTrails="False" />
-        <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12" Padding="8,3" CornerRadius="3" Background="#CC11151B">
+        <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="12" Padding="8,3" CornerRadius="3" Background="#CC11151B">
           <TextBlock Classes="h2" Margin="0" Text="YOUR BODY" />
         </Border>
       </Grid>

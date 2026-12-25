@@ -26,6 +26,7 @@ public sealed class PoseReader : IDisposable
     private bool EnsureOpen()
     {
         if (_view != null) return true;
+        if (!OperatingSystem.IsWindows()) return false;   // named shared memory is Windows-only
         if (Environment.TickCount64 < _nextOpenTicks) return false;
         _nextOpenTicks = Environment.TickCount64 + 1000;
         try

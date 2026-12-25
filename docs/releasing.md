@@ -44,9 +44,12 @@
      dist\checksums.txt
    ```
 
-9. **VPM listing:** publish `dist\vpm\index.json` at
-   `https://foulfoxhacks.github.io/KineForge-Studio/vpm/index.json` (GitHub Pages). The listing
-   points at the zip attached to the GitHub release.
+9. **VPM listing:** copy `dist\vpm\index.json` and `dist\vpm\dev.kineforge.creator-suite-X.Y.Z.zip`
+   into the `vpm/` folder of the `gh-pages` branch and push it. GitHub Pages serves them at
+   `https://foulfoxhacks.github.io/KineForge-Studio/vpm/`; the listing points at the zip there.
+   Keep the zips of earlier versions in that folder, and merge their entries into the new
+   `index.json` (under `packages.dev.kineforge.creator-suite.versions`) so VCC can still install
+   them. The branch's `index.html` is the landing page with the "Add to VCC" link.
 
 ## Testing the installer on a PC that already has KineForge
 

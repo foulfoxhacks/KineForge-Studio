@@ -538,3 +538,30 @@ public class SkeletonContractTests
         throw new DirectoryNotFoundException(name);
     }
 }
+
+[Collection("data directory")]
+public class CrashLogTests
+{
+    [Fact]
+    public void WritesExceptionToLogsFolderAndKeepsTheNewest()
+    {
+        using var t = new TempDir();
+        AppPaths.OverrideDataDir(t.Path);
+        try
+        {
+            string? path = null;
+            try { throw new InvalidOperationException("boom-123"); }
+            catch (Exception e) { path = CrashLog.Write(e, "unhandled"); }
+            Assert.NotNull(path);
+            Assert.StartsWith(Path.Combine(t.Path, "logs"), path);
+            var text = File.ReadAllText(path!);
+            Assert.Contains("boom-123", text);
+            Assert.Contains("InvalidOperationException", text);
+            Assert.Contains("Version:", text);
+
+            for (int i = 0; i < 25; i++) { CrashLog.Write(new Exception("x" + i), "unhandled"); Thread.Sleep(2); }
+            Assert.True(Directory.GetFiles(Path.Combine(t.Path, "logs"), "*-crash-*.log").Length <= 20);
+        }
+        finally { AppPaths.OverrideDataDir(null); }
+    }
+}

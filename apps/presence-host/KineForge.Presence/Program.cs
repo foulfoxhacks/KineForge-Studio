@@ -98,6 +98,7 @@ public static class Program
 
     public static async Task<int> Main(string[] args)
     {
+        CrashLog.Install("presence");
         if (args.Contains("--once-preview"))
         {
             var s = PresenceSettings.Load(AppPaths.DiscordSettingsFile);

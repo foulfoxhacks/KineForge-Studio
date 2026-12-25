@@ -2,8 +2,9 @@
 
 Project: `integrations/media/KineForge.Media` (`net10.0-windows10.0.19041.0`, Windows 10 2004 or
 later). Tests: `tests/dotnet/KineForge.Media.Tests`. It implements `IMediaProvider` and
-`IAudioMixer` from `apps/shared/KineForge.Spatial.Contracts/Media.cs`. Not yet wired into the
-Spatial host and not tested in a headset.
+`IAudioMixer` from `apps/shared/KineForge.Spatial.Contracts/Media.cs`. The Spatial host runs it
+(`SpatialServices.Media` / `Mixer`) for the media panel and Studio's media card; the panel has not
+been tested in a headset.
 
 The module uses only documented Windows APIs and has no third-party packages:
 

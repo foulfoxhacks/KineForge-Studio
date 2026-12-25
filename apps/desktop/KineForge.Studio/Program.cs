@@ -18,6 +18,7 @@ internal static class Program
         // Used by the installer and scripts\uninstall.ps1; no window is shown.
         if (args.Contains("--register-driver") || args.Contains("--unregister-driver"))
             return DriverCommand(args.Contains("--register-driver"));
+        CrashLog.Install("studio");
         using var single = new Mutex(true, @"Local\KineForge.Desktop.Instance", out bool first);
         if (!first && !args.Contains("--allow-multiple")) return 0;   // already open
         AppSettings.ApplyPendingRestore(AppPaths.DataDir);

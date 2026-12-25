@@ -12,6 +12,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (args.Contains("--check")) { Console.WriteLine(Check().ToJsonString()); return 0; }
+        KineForge.Common.CrashLog.Install("spatial");
         using var single = new Mutex(true, @"Local\KineForge.Spatial.Instance", out bool first);
         if (!first) { Log.Info("Another KineForge Spatial is already running for this user; exiting."); return 2; }
         using var cts = new CancellationTokenSource();

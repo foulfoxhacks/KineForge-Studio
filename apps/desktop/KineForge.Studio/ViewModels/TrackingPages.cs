@@ -153,7 +153,7 @@ public sealed partial class DashboardViewModel : PageViewModel
                 (HeroTitle, HeroText, HeroBrush) = ("Live tracking", "Your headset and controllers are driving the skeleton.", B("#4ADE80"));
                 break;
             case "simulation":
-                (HeroTitle, HeroText, HeroBrush) = ("Demo running", "This motion is generated. Nothing comes from your body, and nothing is sent to SteamVR.", B("#E0A040"));
+                (HeroTitle, HeroText, HeroBrush) = ("Demo running", "This motion is generated, not read from your body. It is never sent to SteamVR; VRChat OSC receives it only if that output is on.", B("#E0A040"));
                 break;
             case "replay":
                 (HeroTitle, HeroText, HeroBrush) = ("Replaying a recording", "The skeleton follows a saved recording.", B("#E0A040"));

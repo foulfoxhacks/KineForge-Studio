@@ -16,4 +16,11 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
   </ItemGroup>
+  <!-- The WebView2 package also references its WPF control, which pulls in an older WindowsBase and
+       conflicts with the WinForms reference (MSB3277). This app uses only the WinForms control. -->
+  <Target Name="DropWebView2Wpf" AfterTargets="ResolvePackageAssets;ResolveTargetingPackAssets" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
 </Project>

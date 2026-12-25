@@ -17,6 +17,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        CrashLog.Install("browser");
         bool priv = args.Contains("--private");
         string? url = args.SkipWhile(a => a != "--url").Skip(1).FirstOrDefault();
         if (CoreWebView2Environment.GetAvailableBrowserVersionString() is null)
