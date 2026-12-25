@@ -120,7 +120,9 @@ void ControlServer::serve(void* h) {
         }
     }
     CloseHandle(ov.hEvent);
-    DisconnectNamedPipe(pipe);
+    // No DisconnectNamedPipe here: it discards data the client has not read yet, which lost the
+    // reply to "shutdown" when the engine exited right after writing it. Closing the handle keeps
+    // written data readable; the client then sees end-of-pipe. The instance is not reused anyway.
     CloseHandle(pipe);
 }
 

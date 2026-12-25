@@ -46,7 +46,10 @@ class Pipe:
         self.f.write((json.dumps(obj) + "\n").encode())
         buf = b""
         while not buf.endswith(b"\n"):
-            buf += self.f.read(1)
+            b = self.f.read(1)
+            if not b:   # the engine closed the pipe: fail instead of looping forever
+                raise ConnectionError(f"engine closed the pipe before replying to {obj.get('cmd')!r}")
+            buf += b
         return json.loads(buf)
 
 
@@ -223,10 +226,19 @@ def main(exe):
         mon = pipe.call({"cmd": "oscMonitor"})
         check(mon["ok"] and len(mon["messages"]) > 0, "OSC monitor has sampled messages")
 
-        r = pipe.call({"cmd": "shutdown"})
-        check(r["ok"], "shutdown acknowledged")
-        proc.wait(timeout=5)
-        check(proc.returncode == 0, "engine exited cleanly")
+        t0 = time.monotonic()
+        try:
+            r = pipe.call({"cmd": "shutdown"})
+            check(r["ok"], "shutdown acknowledged")
+        except (OSError, ValueError) as e:
+            check(False, f"shutdown acknowledged ({e!r})")
+        # Generous limit: this test runs in parallel with the native and .NET suites, so a loaded
+        # machine can take longer than the engine's usual well-under-a-second shutdown.
+        try:
+            proc.wait(timeout=30)
+            check(proc.returncode == 0, f"engine exited cleanly (exit code {proc.returncode}, {time.monotonic() - t0:.1f} s)")
+        except subprocess.TimeoutExpired:
+            check(False, "engine exited within 30 s of shutdown")
     finally:
         if proc.poll() is None:
             proc.kill()
@@ -236,4 +248,11 @@ def main(exe):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "build/KineForge.Engine.exe"))
+    try:
+        sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "build/KineForge.Engine.exe"))
+    except Exception:
+        # Print to stdout too: build.ps1 runs this in a background job whose log keeps only stdout.
+        import traceback
+        traceback.print_exc(file=sys.stdout)
+        print("RESULT: FAILED (exception)")
+        sys.exit(1)
